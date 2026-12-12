@@ -1,0 +1,28 @@
+{
+  "name": "qnx-gateway-desk-ar",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "The plant on a desk in phone AR, in the browser (ViroReact's web renderer)",
+  "type": "module",
+  "scripts": {
+    "tinyvio": "node -e \"require('node:fs').cpSync('node_modules/@reactvision/viro-web-renderer/slam', 'public/tinyvio', {recursive: true})\"",
+    "dev": "npm run tinyvio && vite --host 0.0.0.0",
+    "build": "npm run tinyvio && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@reactvision/react-viro": "3.2.2",
+    "@reactvision/viro-web-renderer": "1.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.1.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

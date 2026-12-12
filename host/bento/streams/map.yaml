@@ -1,0 +1,77 @@
+# GeoJSON for map views, served on port 8094 (read-only, GET only, CORS open so a browser map can fetch it):
+#   /geojson/plant                    the site from map-points.json (pointgen) with the latest state of every point,
+#                                     read from the history store (QuestDB, read-only user)
+#   /geojson/tokyo-tenant-buildings   static layers in /layers: Tokyo Cap-and-Trade tenants matched to PLATEAU
+#   /geojson/tokyo-tenant-points      buildings (prepared offline; see docs/architecture.md)
+# SPDX-License-Identifier: Apache-2.0
+input:
+  http_server:
+    address: 0.0.0.0:8094
+    path: /geojson/{layer}
+    allowed_verbs: [ GET ]
+    cors:
+      enabled: true
+      allowed_origins: [ "*" ]
+      allowed_methods: [ GET ]
+    sync_response:
+      status: ${! meta("http_status").or("200") }
+      headers:
+        Content-Type: application/geo+json
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    - switch:
+        - check: meta("layer") == "plant"
+          processors:
+            - sql_raw:
+                driver: postgres
+                dsn: postgres://${QDB_RO_USER}:${QDB_RO_PASSWORD}@questdb:8812/qdb?sslmode=disable
+                query: >-
+                  SELECT path, value, quality, cmd_value, cmd_priority, ts FROM bms_state
+                  WHERE site = $1 LATEST ON ts PARTITION BY path
+                args_mapping: root = [ file("/config/map-points.json").parse_json().site.name ]
+            - mapping: |
+                let rows = this
+                let m = file("/config/map-points.json").parse_json()
+                let loc = $m.site.location
+                root.type = "FeatureCollection"
+                root.features = [ {
+                  "type": "Feature",
+                  "id": $m.site.name,
+                  "geometry": if $loc == null { null } else { {"type": "Point", "coordinates": [ $loc.longitude, $loc.latitude ]} },
+                  "properties": {
+                    "name": $m.site.display,
+                    "site": $m.site.name,
+                    "generated": now(),
+                    "points": $m.points.map_each(p -> p.merge({"latest": $rows.filter(r -> r.path == p.path).map_each(r -> {
+                      "value": if p.type == "bool" && r.value != null { r.value != 0 } else { r.value },
+                      "quality": r.quality,
+                      "time": r.ts,
+                      "command": if r.cmd_priority == null { null } else { {
+                        "value": if p.type == "bool" { r.cmd_value != 0 } else { r.cmd_value },
+                        "priority": r.cmd_priority
+                      } }
+                    }).index(0).catch(null)}))
+                  }
+                } ]
+
+        - check: '[ "tokyo-tenant-buildings", "tokyo-tenant-points" ].contains(meta("layer"))'
+          processors:
+            - mapping: |
+                root = file("/layers/" + meta("layer") + ".geojson").parse_json()
+                root.attribution = "Tenant ratings: Tokyo Metropolitan Government, Cap-and-Trade Program (CC BY 4.0). Buildings: Project PLATEAU, MLIT Japan. Geocoding: GSI Japan address search. Matching: qnx-hackathon."
+
+        - processors:
+            - mapping: |
+                meta http_status = "404"
+                root = {"error": "unknown layer", "layers": [ "plant", "tokyo-tenant-buildings", "tokyo-tenant-points" ]}
+
+    # e.g. the history store is not reachable
+    - catch:
+        - mapping: |
+            meta http_status = "503"
+            root = {"error": error()}
+
+output:
+  sync_response: {}

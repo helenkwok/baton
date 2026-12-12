@@ -1,0 +1,14 @@
+# Unit tests for feed-air-quality.yaml: bento test ./streams/   (needs /config/map-points.json and the env variables set)
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  - name: current values with the GMT time, a missing one as null
+    target_processors: parse_air_quality
+    input_batch:
+      - content: '{"latitude":-34.9,"longitude":138.6,"utc_offset_seconds":0,"timezone":"GMT","current":{"time":"2026-11-10T08:00","interval":3600,"pm2_5":12.8,"pm10":21.1,"ozone":60.5,"nitrogen_dioxide":null,"european_aqi":36}}'
+    output_batches:
+      - - json_equals:
+            - { topic: ext/demo-plant/air-quality/european-aqi, value: 36, time: "2026-11-10T08:00:00Z" }
+            - { topic: ext/demo-plant/air-quality/nitrogen-dioxide, value: null, time: "2026-11-10T08:00:00Z" }
+            - { topic: ext/demo-plant/air-quality/ozone, value: 60.5, time: "2026-11-10T08:00:00Z" }
+            - { topic: ext/demo-plant/air-quality/pm10, value: 21.1, time: "2026-11-10T08:00:00Z" }
+            - { topic: ext/demo-plant/air-quality/pm2-5, value: 12.8, time: "2026-11-10T08:00:00Z" }

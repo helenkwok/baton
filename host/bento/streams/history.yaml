@@ -1,0 +1,63 @@
+# History store: every point state the gateway publishes over MQTT goes into the QuestDB table bms_state
+# (schema.sql), with the gateway's own time stamp. A state that is published again unchanged (the gateway repeats
+# each one at least every minute, and the broker replays retained states on reconnect) carries the same time
+# stamp, so the table's DEDUP UPSERT KEYS keep one row for it.
+# SPDX-License-Identifier: Apache-2.0
+input:
+  mqtt:
+    urls: [ "tcp://${MQTT_HOST}:1883" ]
+    client_id: qnxhack-bento-history
+    user: bento
+    password: ${MQTT_PASSWORD}
+    topics: [ "bms/#" ]
+    qos: 1
+
+pipeline:
+  processors:
+    # bms/<site>/<equipment>/<point> carries {"value":..,"quality":..,"time":..[,"command":{..}]}.
+    # Commands (.../set) and the gateway status (a plain "online"/"offline") are not point states.
+    - mapping: |
+        let parts = meta("mqtt_topic").split("/")
+        let doc = content().parse_json().catch(null)
+        root = if $parts.length() == 4 && $doc.type() == "object" && $doc.time.type() == "string" {
+          $doc.merge({"_site": $parts.index(1), "_path": $parts.index(2) + "/" + $parts.index(3)})
+        } else {
+          deleted()
+        }
+    - mapping: |
+        root.site = this._site
+        root.path = this._path
+        root.quality = this.quality
+        # Boolean points are stored as 1/0; a missing value (null) is left out, so the column stays NULL
+        root.value = match this.value {
+          this == true => 1.0
+          this == false => 0.0
+          this == null => deleted()
+          _ => this
+        }
+        root.cmd_value = match this.command.value {
+          this == true => 1.0
+          this == false => 0.0
+          this == null => deleted()
+          _ => this
+        }
+        root.cmd_priority = this.command.priority.or(deleted())
+        root.ts = this.time.ts_parse("2006-01-02T15:04:05Z07:00").ts_unix_nano()
+    # back to JSON text: the questdb output (Bento 1.22.0) takes numbers only as parsed from text (json.Number),
+    # not the int64/float64 a mapping produces (time stamp refused, cmd_priority sent as a double)
+    - mapping: |
+        root = this.format_json(no_indent: true)
+
+output:
+  questdb:
+    address: questdb:9000
+    username: ${QDB_HTTP_USER}
+    password: ${QDB_HTTP_PASSWORD}
+    table: bms_state
+    designated_timestamp_field: ts
+    designated_timestamp_unit: nanos
+    symbols: [ site, path, quality ]
+    doubles: [ value, cmd_value ]
+    batching:
+      count: 100
+      period: 1s

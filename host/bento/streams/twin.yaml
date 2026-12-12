@@ -1,0 +1,193 @@
+# Twin updater: the plant's building model with the latest state of every point, served on port 8093 (read-only,
+# GET only, CORS open). The files in ${TWIN_DIR:/twin} come from pointgen (models/); the state is read from the
+# history store (QuestDB, read-only user) on each request, with the gateway's own time stamps.
+#   /twin/<site>.ifc, /twin/<site>.ifcx   the model as pointgen wrote it (IFC 4.3, IFC 5 alpha)
+#   /twin/<site>-state.ifc                IFC 4.3: the model plus one QNXGW_State_<point> property set per point
+#                                         (PresentValue, Quality, ValueTime), filled in from <site>-state.ifc.in
+#   /twin/<site>-state.ifcx               IFC 5 alpha layer to compose over <site>.ifcx: a qnxgw::state attribute
+#                                         on each point node, from <site>-state.ifcx.in
+#   /twin/<site>-history.json?hours=N     the last N hours (1 to 24, default 24) of every point, one sample a
+#                                         minute, for the twin's replay (host/twin): "paths" and "qualities" name
+#                                         the indices used in "initial" ([path, value, quality, unix time]: each
+#                                         point's state before the window) and "rows" ([path, minute, value,
+#                                         quality]: the last state of that point in that minute of the window)
+#   /twin/<site>-alarms.json              each point's alarm rule, as pointgen wrote it
+# The OpenUSD stage is kept live on the gateway itself (usdd, docs/usd.md).
+# SPDX-License-Identifier: Apache-2.0
+input:
+  http_server:
+    address: 0.0.0.0:8093
+    path: /twin/{file}
+    allowed_verbs: [ GET ]
+    # the first history request after a quiet spell reads cold partitions and can take more than the default 5 s
+    timeout: 30s
+    cors:
+      enabled: true
+      allowed_origins: [ "*" ]
+      allowed_methods: [ GET ]
+    sync_response:
+      status: ${! meta("http_status").or("200") }
+      headers:
+        Content-Type: ${! meta("content_type").or("application/json") }
+        Cache-Control: no-store
+
+pipeline:
+  processors:
+    # which file: <site>[-state].ifc[x] or <site>-history.json / <site>-alarms.json; anything else is 404 (also keeps
+    # the name inside TWIN_DIR)
+    - mapping: |
+        let m = meta("file").or("").re_find_all_submatch("^([a-z0-9-]{1,40}?)(-state|-history|-alarms)?\\.(ifcx?|json)$")
+        let kind = if $m.length() == 1 { $m.index(0).index(2) } else { "" }
+        let json = $m.length() == 1 && $m.index(0).index(3) == "json"
+        let ok = $m.length() == 1 && $json == ($kind == "-history" || $kind == "-alarms")
+        meta site = if $ok { $m.index(0).index(1) } else { deleted() }
+        meta live = if $kind == "-state" { "yes" } else if $kind == "-history" { "history" } else { "no" }
+        meta content_type = if $m.length() == 1 && $m.index(0).index(3) == "ifc" { "application/x-step" } else { "application/json" }
+        # history: whole hours (1 to 24) back from the start of the current minute
+        let h = meta("hours").or("24").number().catch(24).floor()
+        let hours = if $h < 1 { 1 } else if $h > 24 { 24 } else { $h }
+        meta hours = $hours.string()
+        meta from = ((now().ts_unix() / 60).floor() * 60 - $hours * 3600).string()
+        root = {}
+
+    # the latest state of every point of the site (as map.yaml), for the live files only
+    - switch:
+        - check: meta("live") == "yes"
+          processors:
+            - branch:
+                processors:
+                  - sql_raw:
+                      driver: postgres
+                      dsn: postgres://${QDB_RO_USER}:${QDB_RO_PASSWORD}@questdb:8812/qdb?sslmode=disable
+                      query: >-
+                        SELECT path, value, quality, cmd_value, cmd_priority, ts FROM bms_state
+                        WHERE site = $1 LATEST ON ts PARTITION BY path
+                      args_mapping: root = [ meta("site") ]
+                result_map: root.rows = this
+
+        # history: each point's state before the window, then the last state of each point in each minute
+        - check: meta("live") == "history"
+          processors:
+            - branch:
+                request_map: root = [ meta("site"), meta("from").number().ts_format("2006-01-02 15:04:05", "UTC") ]
+                processors:
+                  - sql_raw:
+                      driver: postgres
+                      dsn: postgres://${QDB_RO_USER}:${QDB_RO_PASSWORD}@questdb:8812/qdb?sslmode=disable
+                      query: >-
+                        SELECT path, value, quality, ts FROM bms_state
+                        WHERE site = $1 AND ts < to_timestamp($2, 'yyyy-MM-dd HH:mm:ss') LATEST ON ts PARTITION BY path
+                      args_mapping: root = this
+                result_map: root.initial = this
+            - branch:
+                request_map: root = [ meta("site"), meta("from").number().ts_format("2006-01-02 15:04:05", "UTC") ]
+                processors:
+                  - sql_raw:
+                      driver: postgres
+                      dsn: postgres://${QDB_RO_USER}:${QDB_RO_PASSWORD}@questdb:8812/qdb?sslmode=disable
+                      query: >-
+                        SELECT ts, path, last(value) value, last(quality) quality FROM bms_state
+                        WHERE site = $1 AND ts >= to_timestamp($2, 'yyyy-MM-dd HH:mm:ss') SAMPLE BY 1m ALIGN TO CALENDAR
+                      args_mapping: root = this
+                result_map: root.rows = this
+
+    # the file itself; unit tests (twin_bento_test.yaml) target this processor
+    - switch:
+        - check: meta("site") == null
+          processors:
+            - mapping: |
+                meta http_status = "404"
+                meta content_type = "application/json"
+                root = {"error": "unknown file", "files": [ "<site>.ifc", "<site>.ifcx", "<site>-state.ifc", "<site>-state.ifcx",
+                  "<site>-history.json?hours=N", "<site>-alarms.json" ]}
+
+        - check: meta("live") == "history"
+          processors:
+            - mapping: |
+                # path and quality names once, then indices: a day of samples stays near 1 MB
+                let t0 = meta("from").number()
+                let initial = this.initial.or([])
+                let rows = this.rows.or([])
+                let paths = $initial.concat($rows).map_each(r -> r.path).unique().sort()
+                let quals = $initial.concat($rows).map_each(r -> r.quality.or("unknown")).unique().sort()
+                let pi = $paths.enumerated().fold({}, e -> e.tally.merge({ e.value.value: e.value.index }))
+                let qi = $quals.enumerated().fold({}, e -> e.tally.merge({ e.value.value: e.value.index }))
+                root.site = meta("site")
+                root.from = $t0.ts_format("2006-01-02T15:04:05Z", "UTC")
+                root.minutes = meta("hours").number() * 60
+                root.step = 60
+                root.paths = $paths
+                root.qualities = $quals
+                root.initial = $initial.map_each(r -> [ $pi.get(r.path), r.value,
+                  $qi.get(r.quality.or("unknown")), r.ts.ts_unix() ])
+                root.rows = $rows.map_each(r -> [ $pi.get(r.path), ((r.ts.ts_unix() - $t0) / 60).floor(),
+                  r.value, $qi.get(r.quality.or("unknown")) ])
+
+        - check: meta("live") == "no"
+          processors:
+            - mapping: root = file("${TWIN_DIR:/twin}/" + meta("file"))
+
+        - check: meta("content_type") == "application/x-step"
+          processors:
+            - mapping: |
+                # IFC 4.3: replace each token of the template ({{PresentValue <point>}}, ...) with its STEP value or $
+                map step_real {
+                  let s = this.string()
+                  root = if $s.contains("e") || $s.contains("E") { "%.15E".format(this) } else if $s.contains(".") { $s } else { $s + "." }
+                }
+                map step_tokens {
+                  let p = this.p
+                  let r = this.r
+                  let end = " " + $p.point + "}}"
+                  let v = if $r == null || $r.value == null { "$" } else if $p.type == "bool" {
+                    if $r.value != 0 { "IFCBOOLEAN(.T.)" } else { "IFCBOOLEAN(.F.)" }
+                  } else { "IFCREAL(" + $r.value.apply("step_real") + ")" }
+                  let q = if $r == null || $r.quality == null { "$" } else { "IFCLABEL('" + $r.quality.replace_all("'", "''") + "')" }
+                  let t = if $r == null || $r.ts == null { "$" } else { "IFCDATETIME('" + $r.ts.ts_format("2006-01-02T15:04:05Z", "UTC") + "')" }
+                  root = [ "{{PresentValue" + $end, $v, "{{Quality" + $end, $q, "{{ValueTime" + $end, $t ]
+                }
+                let dir = "${TWIN_DIR:/twin}/" + meta("site")
+                let rows = this.rows
+                let pairs = file($dir + "-state.ifcx.in").parse_json().data.map_each(d -> {
+                  "p": d, "r": $rows.filter(r -> r.path == d.point).index(0).catch(null)
+                }.apply("step_tokens")).flatten()
+                root = file($dir + "-state.ifc.in").string().replace_all_many(
+                  [ "{{time}}", now().ts_format("2006-01-02T15:04:05", "UTC") ].concat($pairs))
+
+        - processors:
+            - mapping: |
+                # IFC 5 alpha layer: the template's { path, point, type } entries become qnxgw::state attributes;
+                # a point with no state in the history store is left out
+                map ifcx_state {
+                  let r = this.r
+                  root.path = this.d.path
+                  root.attributes."qnxgw::state" = {
+                    "quality": $r.quality.or("unknown"),
+                    "time": if $r.ts == null { null } else { $r.ts.ts_format("2006-01-02T15:04:05Z", "UTC") },
+                    "presentValue": if this.d.type == "real" { $r.value } else { null },
+                    "presentState": if this.d.type == "bool" && $r.value != null { $r.value != 0 } else { null },
+                    "command": if $r.cmd_priority == null { null } else { {
+                      "priority": $r.cmd_priority,
+                      "value": if this.d.type == "real" { $r.cmd_value } else { null },
+                      "state": if this.d.type == "bool" && $r.cmd_value != null { $r.cmd_value != 0 } else { null }
+                    }.filter(kv -> kv.value != null) }
+                  }.filter(kv -> kv.value != null)
+                }
+                let t = file("${TWIN_DIR:/twin}/" + meta("file") + ".in").parse_json()
+                let rows = this.rows
+                let found = $t.data.map_each(d -> {"d": d, "r": $rows.filter(r -> r.path == d.point).index(0).catch(null)})
+                root = $t.assign({
+                  "header": $t.header.assign({"timestamp": now().ts_format("2006-01-02T15:04:05Z", "UTC")}),
+                  "data": $found.filter(x -> x.r != null).map_each(x -> x.apply("ifcx_state"))
+                })
+
+    # e.g. the history store is not reachable, or no model for this site
+    - catch:
+        - mapping: |
+            let missing = error().contains("no such file")
+            meta http_status = if $missing { "404" } else { "503" }
+            meta content_type = "application/json"
+            root = if $missing { {"error": "no model for this site"} } else { {"error": error()} }
+
+output:
+  sync_response: {}

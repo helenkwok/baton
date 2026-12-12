@@ -1,0 +1,22 @@
+{
+  "name": "qnx-gateway-twin",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "The plant as the gateway's live OpenUSD stage (gateway/usdd), in three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

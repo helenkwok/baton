@@ -1,0 +1,128 @@
+# Unit tests for twin.yaml: TWIN_DIR=testdata/twin bento test ./streams/   (run in host/bento; needs the env
+# variables of the other pipelines set, any values). Site "t" in testdata/twin, four points.
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  - name: IFC 4.3 live model, every token filled in
+    target_processors: /pipeline/processors/2
+    input_batch:
+      - content: >-
+          {"rows": [
+            {"path": "ahu-1/temp", "value": 17.51, "quality": "ok", "cmd_value": null, "cmd_priority": null,
+             "ts": "2026-11-17T09:09:41.250Z"},
+            {"path": "ahu-1/temp-2", "value": 20, "quality": "o'k", "cmd_value": null, "cmd_priority": null,
+             "ts": "2026-11-17T09:09:42Z"},
+            {"path": "pump-1/run", "value": 1, "quality": "ok", "cmd_value": 0, "cmd_priority": 8,
+             "ts": "2026-11-17T09:09:43Z"}]}
+        metadata: { file: t-state.ifc, site: t, live: "yes", content_type: application/x-step }
+    output_batches:
+      - - bloblang: |-
+            match content().string() {
+            !this.contains("{{") &&
+            this.contains("#1=IFCPROPERTYSINGLEVALUE('PresentValue',$,IFCREAL(17.51),$);") &&
+            this.contains("#2=IFCPROPERTYSINGLEVALUE('Quality',$,IFCLABEL('ok'),$);") &&
+            this.contains("#3=IFCPROPERTYSINGLEVALUE('ValueTime',$,IFCDATETIME('2026-11-17T09:09:41Z'),$);") &&
+            this.contains("#4=IFCPROPERTYSINGLEVALUE('PresentValue',$,IFCREAL(20.),$);") &&
+            this.contains("#5=IFCPROPERTYSINGLEVALUE('Quality',$,IFCLABEL('o''k'),$);") &&
+            this.contains("#7=IFCPROPERTYSINGLEVALUE('PresentValue',$,IFCBOOLEAN(.T.),$);") &&
+            this.contains("#10=IFCPROPERTYSINGLEVALUE('PresentValue',$,$,$);") &&
+            this.contains("#12=IFCPROPERTYSINGLEVALUE('ValueTime',$,$,$);") &&
+            this.re_match("FILE_NAME\\('t-state.ifc','\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d'") => true
+            _ => false }
+
+  - name: IFC 5 alpha live layer
+    target_processors: /pipeline/processors/2
+    input_batch:
+      - content: >-
+          {"rows": [
+            {"path": "ahu-1/temp", "value": 17.51, "quality": "ok", "cmd_value": null, "cmd_priority": null,
+             "ts": "2026-11-17T09:09:41.250Z"},
+            {"path": "ahu-1/temp-2", "value": null, "quality": "comm-failure", "cmd_value": null, "cmd_priority": null,
+             "ts": "2026-11-17T09:09:42Z"},
+            {"path": "pump-1/run", "value": 1, "quality": "ok", "cmd_value": 0, "cmd_priority": 8,
+             "ts": "2026-11-17T09:09:43Z"}]}
+        metadata: { file: t-state.ifcx, site: t, live: "yes", content_type: application/json }
+    output_batches:
+      - - json_contains:
+            data:
+              - { path: 00000000-0000-5000-8000-000000000001, attributes: { "qnxgw::state": {
+                  quality: ok, time: "2026-11-17T09:09:41Z", presentValue: 17.51 } } }
+              - { path: 00000000-0000-5000-8000-000000000002, attributes: { "qnxgw::state": {
+                  quality: comm-failure, time: "2026-11-17T09:09:42Z" } } }
+              - { path: 00000000-0000-5000-8000-000000000003, attributes: { "qnxgw::state": {
+                  quality: ok, time: "2026-11-17T09:09:43Z", presentState: true,
+                  command: { priority: 8, state: false } } } }
+          bloblang: >-
+            this.data.length() == 3 && this.header.timestamp != "{{time}}" && this.schemas.exists("qnxgw::state") &&
+            !this.data.index(1).attributes."qnxgw::state".exists("presentValue")
+
+  - name: the model as pointgen wrote it
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: ''
+        metadata: { file: t.ifcx }
+    output_batches:
+      - - json_equals: { header: { id: qnx-building-gateway/t.ifcx }, data: [] }
+
+  - name: other names are not found
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: ''
+        metadata: { file: ..%2Fcompose.yaml }
+      - content: ''
+        metadata: { file: t-state.usda }
+    output_batches:
+      - - metadata_equals: { http_status: "404" }
+        - metadata_equals: { http_status: "404" }
+
+  - name: history, indices for paths and qualities, minutes from the start of the window
+    target_processors: /pipeline/processors/2
+    input_batch:
+      - content: >-
+          {"initial": [
+            {"path": "pump-1/run", "value": 1, "quality": "ok", "ts": "2026-11-20T00:59:30Z"},
+            {"path": "ahu-1/temp", "value": null, "quality": null, "ts": "2026-11-20T00:10:00Z"}],
+           "rows": [
+            {"path": "ahu-1/temp", "value": 17.5, "quality": "ok", "ts": "2026-11-20T01:00:00Z"},
+            {"path": "ahu-1/temp", "value": 17.6, "quality": "stale", "ts": "2026-11-20T01:02:00Z"},
+            {"path": "pump-1/run", "value": 0, "quality": "ok", "ts": "2026-11-20T01:59:00Z"}]}
+        metadata: { file: t-history.json, site: t, live: history, hours: "1", from: "1795136400" }
+    output_batches:
+      - - json_equals:
+            site: t
+            from: "2026-11-20T01:00:00Z"
+            minutes: 60
+            step: 60
+            paths: [ ahu-1/temp, pump-1/run ]
+            qualities: [ ok, stale, unknown ]
+            initial: [ [ 1, 1, 0, 1795136370 ], [ 0, null, 2, 1795133400 ] ]
+            rows: [ [ 0, 0, 17.5, 0 ], [ 0, 2, 17.6, 1 ], [ 1, 59, 0, 0 ] ]
+
+  - name: history with no rows yet
+    target_processors: /pipeline/processors/2
+    input_batch:
+      - content: '{"initial": [], "rows": []}'
+        metadata: { file: t-history.json, site: t, live: history, hours: "24", from: "1795136400" }
+    output_batches:
+      - - json_contains: { minutes: 1440, paths: [], initial: [], rows: [] }
+
+  - name: the alarm rules as pointgen wrote them
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: ''
+        metadata: { file: t-alarms.json }
+    output_batches:
+      - - json_equals: { site: t, alarmIf: { "pump-1/run": "true" } }
+
+  - name: history and alarms only as JSON, state only as IFC
+    target_processors: /pipeline/processors/0
+    input_batch:
+      - content: ''
+        metadata: { file: t-history.ifc }
+      - content: ''
+        metadata: { file: t-state.json }
+      - content: ''
+        metadata: { file: t-history.json, hours: "99" }
+    output_batches:
+      - - bloblang: 'meta("site") == null'
+        - bloblang: 'meta("site") == null'
+        - metadata_equals: { site: t, live: history, hours: "24" }

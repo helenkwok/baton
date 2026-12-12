@@ -1,0 +1,45 @@
+# Unit tests for history.yaml: bento test ./streams/   (needs the env variables of history.yaml set, any values)
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  - name: real point state
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"value":21.5,"quality":"ok","time":"2026-11-10T02:13:08Z"}'
+        metadata: { mqtt_topic: bms/demo-plant/ahu-1/supply-air-temp }
+    output_batches:
+      - - json_equals: { site: demo-plant, path: ahu-1/supply-air-temp, quality: ok, value: 21.5,
+                         ts: 1794276788000000000 }
+
+  - name: boolean point with a command, stored as 1/0
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"value":true,"quality":"ok","time":"2026-11-10T02:13:08Z","command":{"value":false,"priority":8}}'
+        metadata: { mqtt_topic: bms/demo-plant/pump-1/run-command }
+    output_batches:
+      - - json_equals: { site: demo-plant, path: pump-1/run-command, quality: ok, value: 1, cmd_value: 0,
+                         cmd_priority: 8, ts: 1794276788000000000 }
+
+  - name: missing value leaves the column out
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"value":null,"quality":"comm-failure","time":"2026-11-10T02:13:08Z"}'
+        metadata: { mqtt_topic: bms/demo-plant/flow-meter-1/flow }
+    output_batches:
+      - - json_equals: { site: demo-plant, path: flow-meter-1/flow, quality: comm-failure, ts: 1794276788000000000 }
+
+  - name: a point with no value since the gateway restarted (a boolean leak sensor) has no value either
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '{"value":null,"quality":"uninitialized","time":"2026-11-10T02:13:08Z"}'
+        metadata: { mqtt_topic: bms/demo-plant/basement-leak-1/leak }
+    output_batches:
+      - - json_equals: { site: demo-plant, path: basement-leak-1/leak, quality: uninitialized, ts: 1794276788000000000 }
+
+  - name: commands and the gateway status are not stored
+    target_processors: /pipeline/processors
+    input_batch:
+      - content: '22.5'
+        metadata: { mqtt_topic: bms/demo-plant/ahu-1/supply-air-temp-setpoint/set }
+      - content: 'online'
+        metadata: { mqtt_topic: bms/demo-plant/gateway/status }
+    output_batches: []

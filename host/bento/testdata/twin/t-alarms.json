@@ -1,0 +1,6 @@
+{
+ "site": "t",
+ "alarmIf": {
+  "pump-1/run": "true"
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "qnx-gateway-map",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Map of the QNX building gateway: live plant points, Tokyo Cap-and-Trade tenants on PLATEAU buildings, Overture buildings",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.1",
+    "maplibre-gl-layer-control": "0.18.3",
+    "maplibre-gl-overture-maps": "0.4.1",
+    "pmtiles": "4.5.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

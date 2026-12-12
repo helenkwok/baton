@@ -1,0 +1,582 @@
+{
+ "header": {
+  "id": "qnx-building-gateway/demo-plant-state.ifcx",
+  "ifcxVersion": "ifcx_alpha",
+  "dataVersion": "1.0.0",
+  "author": "twin updater (qnx-building-gateway)",
+  "timestamp": "{{time}}"
+ },
+ "imports": [],
+ "schemas": {
+  "qnxgw::state": {
+   "value": {
+    "dataType": "Object",
+    "objectRestrictions": {
+     "values": {
+      "quality": {
+       "dataType": "String"
+      },
+      "time": {
+       "dataType": "String",
+       "optional": true
+      },
+      "presentValue": {
+       "dataType": "Real",
+       "optional": true
+      },
+      "presentState": {
+       "dataType": "Boolean",
+       "optional": true
+      },
+      "command": {
+       "dataType": "Object",
+       "optional": true,
+       "objectRestrictions": {
+        "values": {
+         "priority": {
+          "dataType": "Integer"
+         },
+         "value": {
+          "dataType": "Real",
+          "optional": true
+         },
+         "state": {
+          "dataType": "Boolean",
+          "optional": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "data": [
+  {
+   "path": "44729b66-7110-571e-8eab-d150521fe031",
+   "point": "ahu-1/supply-air-temp",
+   "type": "real"
+  },
+  {
+   "path": "59cb61ba-dedf-5e1a-b253-633f0ffa45b5",
+   "point": "ahu-1/return-air-temp",
+   "type": "real"
+  },
+  {
+   "path": "82c59823-bbc4-5473-8c2e-bd96a431a3b8",
+   "point": "ahu-1/supply-air-temp-setpoint",
+   "type": "real"
+  },
+  {
+   "path": "e3e2d3ab-f401-5cf0-91e9-b2a4c406b2e8",
+   "point": "ahu-1/cooling-valve",
+   "type": "real"
+  },
+  {
+   "path": "24a38c37-6743-525e-9647-7a1c761dc192",
+   "point": "ahu-1/supply-fan-status",
+   "type": "bool"
+  },
+  {
+   "path": "7ccf8be8-5aca-5e2c-a19a-a43b4e1c3315",
+   "point": "ahu-1/supply-fan-command",
+   "type": "bool"
+  },
+  {
+   "path": "a0bdd75a-6aab-5ed4-9850-dcf9d711a246",
+   "point": "pump-1/run-command",
+   "type": "bool"
+  },
+  {
+   "path": "b3d8bb61-91cd-5b8d-afea-7469e1360756",
+   "point": "pump-1/running",
+   "type": "bool"
+  },
+  {
+   "path": "274fa9da-a629-5f5e-ae8a-b2b9949ddc6f",
+   "point": "pump-1/fault",
+   "type": "bool"
+  },
+  {
+   "path": "5f8ccc11-2b47-5305-865f-b30f934b21dd",
+   "point": "pump-1/speed-command",
+   "type": "real"
+  },
+  {
+   "path": "08f09936-17ae-5a3c-a92b-b0fea8e0fe08",
+   "point": "pump-1/speed",
+   "type": "real"
+  },
+  {
+   "path": "81c48826-61d4-5ed3-8c99-161bf1ba4f10",
+   "point": "pump-1/power",
+   "type": "real"
+  },
+  {
+   "path": "2faf5144-9483-5dab-b47f-58c47b463cca",
+   "point": "pump-1/current",
+   "type": "real"
+  },
+  {
+   "path": "1ec8109d-2d8b-58dd-8ba3-f53b5657ffda",
+   "point": "pump-1/specific-energy",
+   "type": "real"
+  },
+  {
+   "path": "e543c9eb-3a38-53b6-9d5f-1830a26ab820",
+   "point": "flow-meter-1/flow",
+   "type": "real"
+  },
+  {
+   "path": "27712852-f0e5-55f5-bdb3-47ec04402326",
+   "point": "flow-meter-1/volume-total",
+   "type": "real"
+  },
+  {
+   "path": "7372a272-8ae4-5c97-8875-bd5781aa6954",
+   "point": "flow-meter-1/discharge-pressure",
+   "type": "real"
+  },
+  {
+   "path": "c7fc4195-1701-549a-b26a-4c0d48831158",
+   "point": "main-meter/active-power",
+   "type": "real"
+  },
+  {
+   "path": "9b258c8b-8632-599e-9fd9-ce828b954e50",
+   "point": "main-meter/energy",
+   "type": "real"
+  },
+  {
+   "path": "000aa53e-7848-51aa-980c-37f893dcec21",
+   "point": "main-meter/voltage",
+   "type": "real"
+  },
+  {
+   "path": "a3ba155d-7242-524c-95a8-3b6f36933849",
+   "point": "weather/outdoor-air-temp",
+   "type": "real"
+  },
+  {
+   "path": "1e847d9b-bd84-543c-86ee-ee6f3fcc1c93",
+   "point": "weather/outdoor-humidity",
+   "type": "real"
+  },
+  {
+   "path": "69516d16-27a1-59ad-9505-fc0b316ecee4",
+   "point": "weather/solar-radiation",
+   "type": "real"
+  },
+  {
+   "path": "d4f4d011-b679-5e43-81dd-d83c94eeff5d",
+   "point": "grid/sa1-price",
+   "type": "real"
+  },
+  {
+   "path": "6c2c13c8-1ba7-54fe-8654-ac123a9f5290",
+   "point": "grid/sa1-demand",
+   "type": "real"
+  },
+  {
+   "path": "d3dba0c6-28af-5598-b074-3a336ea3b066",
+   "point": "air-quality/pm2-5",
+   "type": "real"
+  },
+  {
+   "path": "707f033f-eb09-5bae-b7a7-84eb9d9629da",
+   "point": "air-quality/pm10",
+   "type": "real"
+  },
+  {
+   "path": "7e5c43f7-991a-5f8d-b91c-6c4af0884fed",
+   "point": "air-quality/ozone",
+   "type": "real"
+  },
+  {
+   "path": "3c87623a-f0a9-5474-b8af-f84a603d1cbb",
+   "point": "air-quality/nitrogen-dioxide",
+   "type": "real"
+  },
+  {
+   "path": "3cec5148-112a-56a3-962f-dcabcfb8b263",
+   "point": "air-quality/european-aqi",
+   "type": "real"
+  },
+  {
+   "path": "5a3ff343-4c44-5e32-8712-2319889f7634",
+   "point": "flow-loop-1/enable",
+   "type": "bool"
+  },
+  {
+   "path": "7541ed53-b843-5757-983f-b8c4dc527caa",
+   "point": "flow-loop-1/setpoint",
+   "type": "real"
+  },
+  {
+   "path": "d4126fc4-f9da-5a13-9c3c-c1e799bc0951",
+   "point": "flow-loop-1/output",
+   "type": "real"
+  },
+  {
+   "path": "4f70a9e6-deab-5cf5-b222-8b51237072c5",
+   "point": "flow-loop-1/latency",
+   "type": "real"
+  },
+  {
+   "path": "d47279df-a05a-5c1c-b266-ed5e76bd5774",
+   "point": "tank-1/level",
+   "type": "real"
+  },
+  {
+   "path": "0018262f-5b0c-569c-be3c-6bb9a7f98f14",
+   "point": "tank-1/water-temp",
+   "type": "real"
+  },
+  {
+   "path": "ac6ce2cb-c7a6-5ebe-aa7e-7fb2559cfff4",
+   "point": "tank-1/battery",
+   "type": "real"
+  },
+  {
+   "path": "38f59204-664c-5359-a793-82ef1adf3d34",
+   "point": "basement-leak-1/leak",
+   "type": "bool"
+  },
+  {
+   "path": "13ea442b-c7a7-5d59-9e8d-8108ec141731",
+   "point": "basement-leak-1/temperature",
+   "type": "real"
+  },
+  {
+   "path": "37858c82-2e0b-5f8f-b291-e4f92c7a14e7",
+   "point": "basement-leak-1/battery",
+   "type": "real"
+  },
+  {
+   "path": "3271daaf-792c-5b51-baff-b34a0a8ac733",
+   "point": "ups-1/on-battery",
+   "type": "bool"
+  },
+  {
+   "path": "385fcba9-89dd-56bc-bcb9-a35336ed332a",
+   "point": "ups-1/battery-low",
+   "type": "bool"
+  },
+  {
+   "path": "54ea63a9-b3ea-5732-92f1-8f2fd6b8a02e",
+   "point": "ups-1/battery-charge",
+   "type": "real"
+  },
+  {
+   "path": "7b70b52e-a0cd-56c6-a0e2-80957a02319f",
+   "point": "ups-1/runtime",
+   "type": "real"
+  },
+  {
+   "path": "c7702fee-7fc9-51f5-9dd4-3a790c4c52c5",
+   "point": "ups-1/battery-temp",
+   "type": "real"
+  },
+  {
+   "path": "444d812f-bc47-503b-a75a-1a57fdeaecc7",
+   "point": "ups-1/input-voltage",
+   "type": "real"
+  },
+  {
+   "path": "6de73644-ed79-5f16-94d8-da8023b95962",
+   "point": "ups-1/output-load",
+   "type": "real"
+  },
+  {
+   "path": "a75bc647-7615-5bac-808a-3e91399f3196",
+   "point": "ups-1/alarms",
+   "type": "real"
+  },
+  {
+   "path": "d8b1f86f-6578-5846-9d93-e0c4c0e6382a",
+   "point": "ups-1/low-battery-time",
+   "type": "real"
+  },
+  {
+   "path": "0851ccb4-e64a-56d6-bc03-6c3c61c3ce62",
+   "point": "chw-meter-1/energy",
+   "type": "real"
+  },
+  {
+   "path": "68cfccba-8070-5ff5-b61c-ee96e839f9ea",
+   "point": "chw-meter-1/volume",
+   "type": "real"
+  },
+  {
+   "path": "aeb2533c-7ff9-56a0-933f-fc0aa6d33baa",
+   "point": "chw-meter-1/power",
+   "type": "real"
+  },
+  {
+   "path": "8ecc5dcd-82cc-5262-a185-295530fa6b8c",
+   "point": "chw-meter-1/flow",
+   "type": "real"
+  },
+  {
+   "path": "a66c0263-2989-5352-a113-e7eac23d803b",
+   "point": "chw-meter-1/supply-temp",
+   "type": "real"
+  },
+  {
+   "path": "7b8c51c1-7815-50b1-b721-24dc9ffaec8a",
+   "point": "chw-meter-1/return-temp",
+   "type": "real"
+  },
+  {
+   "path": "01ac416e-49f8-512c-a7c3-9a96dc1cb6a1",
+   "point": "office-1/light",
+   "type": "bool"
+  },
+  {
+   "path": "ca8311c7-cd8b-5004-9773-a24a95217690",
+   "point": "office-1/blind-position",
+   "type": "real"
+  },
+  {
+   "path": "8dd2180f-b986-5419-a1ef-c2ef50c5bbd3",
+   "point": "office-1/room-temp",
+   "type": "real"
+  },
+  {
+   "path": "a281e6b0-5c6f-5b70-b09a-cbafdf3b6ab5",
+   "point": "office-1/presence",
+   "type": "bool"
+  },
+  {
+   "path": "82717dcb-eae6-59ef-b83a-16d6a6b0e2f2",
+   "point": "forecast/ahu-return-air-temp-3h",
+   "type": "real"
+  },
+  {
+   "path": "dc91e5c6-e71e-5414-8864-b35deb439e83",
+   "point": "forecast/ahu-return-air-temp-6h",
+   "type": "real"
+  },
+  {
+   "path": "de81aac6-82d1-502f-8e3d-d2f92c7c3a2a",
+   "point": "forecast/ahu-return-air-temp-3h-error",
+   "type": "real"
+  },
+  {
+   "path": "85a2f8fe-663a-53e3-9218-8c5288b99f47",
+   "point": "forecast/sa1-demand-1h",
+   "type": "real"
+  },
+  {
+   "path": "9c1fdcbe-32f7-54f5-9a58-28d66d508223",
+   "point": "forecast/sa1-demand-3h",
+   "type": "real"
+  },
+  {
+   "path": "4a53e049-b336-55e4-838f-de88af73e2ee",
+   "point": "forecast/sa1-demand-1h-error",
+   "type": "real"
+  },
+  {
+   "path": "9fa5cd8f-bf39-5735-994c-f51c04294d1b",
+   "point": "chiller-1/running",
+   "type": "bool"
+  },
+  {
+   "path": "559c7654-0750-5988-9821-937d5691b4f8",
+   "point": "chiller-1/fault",
+   "type": "bool"
+  },
+  {
+   "path": "12c7743b-1472-5bf8-aed9-32ec72e97e20",
+   "point": "chiller-1/leaving-water-temp",
+   "type": "real"
+  },
+  {
+   "path": "150c9cd6-24c0-55fb-9d13-56dfdaff579c",
+   "point": "chiller-1/entering-water-temp",
+   "type": "real"
+  },
+  {
+   "path": "9a44a043-f1fe-5277-9778-8706066d42de",
+   "point": "chiller-1/power",
+   "type": "real"
+  },
+  {
+   "path": "7e06e991-b05b-523b-b54d-70134e32bc61",
+   "point": "hp-1/run-command",
+   "type": "bool"
+  },
+  {
+   "path": "7aecaaec-b493-5580-9a6a-ddab625f0626",
+   "point": "hp-1/supply-temp-setpoint",
+   "type": "real"
+  },
+  {
+   "path": "7f9b222b-8b1d-51f3-9b0a-a760ff796a15",
+   "point": "hp-1/running",
+   "type": "bool"
+  },
+  {
+   "path": "a6f6bb73-de6b-5110-9327-9b17a53fc284",
+   "point": "hp-1/fault",
+   "type": "bool"
+  },
+  {
+   "path": "d7f5c335-fffb-5c88-bdda-1f987508cf07",
+   "point": "hp-1/defrost",
+   "type": "bool"
+  },
+  {
+   "path": "8164e2a0-3778-56c2-84e3-da0a1d4a5c1d",
+   "point": "hp-1/leaving-water-temp",
+   "type": "real"
+  },
+  {
+   "path": "3752bcbb-5bdb-53a3-b0e4-cfad3c7ef629",
+   "point": "hp-1/entering-water-temp",
+   "type": "real"
+  },
+  {
+   "path": "fad06c2e-e060-52e4-9a80-9ec4efa52692",
+   "point": "hp-1/outdoor-air-temp",
+   "type": "real"
+  },
+  {
+   "path": "511f45d4-3459-5347-afb3-4264b0b23850",
+   "point": "hp-1/compressor-speed",
+   "type": "real"
+  },
+  {
+   "path": "0bc58b90-bdb6-5273-a48b-66f26e2bf4b7",
+   "point": "hp-1/heat-output",
+   "type": "real"
+  },
+  {
+   "path": "db1f003e-5237-5177-afb4-9969cb7fea2a",
+   "point": "hp-1/power",
+   "type": "real"
+  },
+  {
+   "path": "1a3f6f36-0746-515a-ba30-0caccde3c808",
+   "point": "hp-1/cop",
+   "type": "real"
+  },
+  {
+   "path": "2e9c9d1b-8836-5973-bf05-388792cfff35",
+   "point": "hp-1/operating-mode",
+   "type": "real"
+  },
+  {
+   "path": "14619d6d-110a-53b1-9959-b18592a84f9d",
+   "point": "hp-1/alarm-code",
+   "type": "real"
+  },
+  {
+   "path": "9ce33fee-bf9c-55d8-961e-5e752854a5d1",
+   "point": "hp-1/energy",
+   "type": "real"
+  },
+  {
+   "path": "6d36cb8a-e0c4-5d6b-89a2-5876030341e4",
+   "point": "hp-1/heat-energy",
+   "type": "real"
+  },
+  {
+   "path": "411cae01-0fa0-5db5-8085-61c0a7f1340c",
+   "point": "hp-1/run-hours",
+   "type": "real"
+  },
+  {
+   "path": "9c4f2d97-7325-5784-a616-921242b3f921",
+   "point": "hp-1/starts",
+   "type": "real"
+  },
+  {
+   "path": "071e4033-279e-544b-ad1b-91b70f55c8bf",
+   "point": "hp-1/max-supply-temp",
+   "type": "real"
+  },
+  {
+   "path": "11dfdb6d-fec0-5fb6-afe1-c18064b14fe8",
+   "point": "hp-1/starts-last-hour",
+   "type": "real"
+  },
+  {
+   "path": "8773ca5b-e8b1-5eab-b0b7-ad11f473400f",
+   "point": "hw-reset-1/enable",
+   "type": "bool"
+  },
+  {
+   "path": "1af2eaef-32fb-5a09-b4d1-b8829dd72740",
+   "point": "hw-reset-1/setpoint",
+   "type": "real"
+  },
+  {
+   "path": "4c9dc72c-6ef7-5c13-af2a-23ed2bf10c3f",
+   "point": "hw-reset-1/output",
+   "type": "real"
+  },
+  {
+   "path": "456badb7-5760-5408-a06b-cf8a3b936d89",
+   "point": "hw-reset-1/latency",
+   "type": "real"
+  },
+  {
+   "path": "911417de-edae-57b7-ae11-fc82b12015aa",
+   "point": "reheat-1/valve",
+   "type": "real"
+  },
+  {
+   "path": "4b7edbb4-5084-54e2-8b52-a5b023e3138e",
+   "point": "reheat-1/hw-reset-requests",
+   "type": "real"
+  },
+  {
+   "path": "e499eb88-fefe-5fbf-b301-50e410760c52",
+   "point": "reheat-1/hw-plant-requests",
+   "type": "real"
+  },
+  {
+   "path": "ea4963f1-9b79-5fb2-a6c9-69ecaf2069ef",
+   "point": "hw-plant-1/enable",
+   "type": "bool"
+  },
+  {
+   "path": "22a8cea5-2647-54a4-af7a-1b14316efd0d",
+   "point": "hw-plant-1/setpoint",
+   "type": "real"
+  },
+  {
+   "path": "0d0f81f9-1e37-5001-8b16-073edb26ecca",
+   "point": "hw-plant-1/output",
+   "type": "real"
+  },
+  {
+   "path": "94908346-fafe-5e9e-94f0-ef90d906b57a",
+   "point": "hw-plant-1/latency",
+   "type": "real"
+  },
+  {
+   "path": "9f6f1954-0075-583c-83fd-2f7c5685468a",
+   "point": "hw-pump-1/run-command",
+   "type": "bool"
+  },
+  {
+   "path": "18192951-3bd6-5ef5-8e74-5293aa5a75bf",
+   "point": "hw-pump-1/running",
+   "type": "bool"
+  },
+  {
+   "path": "107c9825-046d-5268-bbda-bc340cdc9d3e",
+   "point": "hw-pump-1/flow-switch",
+   "type": "bool"
+  },
+  {
+   "path": "c60131c7-6db2-5fa6-87cf-7ccfd61a2a67",
+   "point": "hw-pump-1/fault",
+   "type": "bool"
+  }
+ ]
+}

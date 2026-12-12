@@ -1,0 +1,322 @@
+{
+ "site": "demo-plant",
+ "alarmIf": {
+  "pump-1/fault": "true",
+  "basement-leak-1/leak": "true",
+  "ups-1/on-battery": "true",
+  "ups-1/battery-low": "true",
+  "ups-1/alarms": ">0",
+  "chiller-1/fault": "true",
+  "hp-1/fault": "true",
+  "hw-pump-1/fault": "true"
+ },
+ "priority": {
+  "pump-1/fault": 2,
+  "basement-leak-1/leak": 1,
+  "ups-1/on-battery": 2,
+  "ups-1/battery-low": 1,
+  "ups-1/alarms": 3,
+  "chiller-1/fault": 2,
+  "hp-1/fault": 2,
+  "hw-pump-1/fault": 2
+ },
+ "text": {},
+ "limits": {
+  "main-meter/voltage": {
+   "low": 207,
+   "high": 253,
+   "units": "V",
+   "deadband": 2,
+   "delay": 60,
+   "priority": 3,
+   "text": "Supply voltage outside 230 V +-10 %: tell the electrical contractor"
+  },
+  "tank-1/level": {
+   "low": 10,
+   "units": "%",
+   "deadband": 5,
+   "delay": 300,
+   "priority": 2,
+   "text": "Storage nearly empty: check the supply pump and look for leaks"
+  },
+  "tank-1/battery": {
+   "low": 3.4,
+   "units": "V",
+   "deadband": 0.1,
+   "delay": 600,
+   "priority": 3,
+   "text": "Replace or recharge the tank node's battery soon"
+  },
+  "basement-leak-1/battery": {
+   "low": 3.0,
+   "units": "V",
+   "deadband": 0.1,
+   "delay": 0,
+   "priority": 3,
+   "text": "Replace the leak sensor's battery: without it a leak goes unreported"
+  },
+  "ups-1/battery-temp": {
+   "high": 35,
+   "units": "°C",
+   "deadband": 2,
+   "delay": 300,
+   "priority": 2,
+   "text": "Battery too warm: check the room's ventilation (heat shortens battery life)"
+  },
+  "office-1/room-temp": {
+   "low": 18,
+   "high": 26,
+   "units": "°C",
+   "deadband": 0.5,
+   "delay": 900,
+   "priority": 3,
+   "text": "Outside the comfort range: check the office's heating and cooling"
+  },
+  "chiller-1/leaving-water-temp": {
+   "high": 10,
+   "units": "°C",
+   "deadband": 1,
+   "delay": 600,
+   "priority": 3,
+   "text": "Too warm to dehumidify: check the chiller is running and its load"
+  },
+  "hp-1/leaving-water-temp": {
+   "high": 68,
+   "units": "°C",
+   "deadband": 2,
+   "delay": 120,
+   "priority": 2,
+   "text": "Hotter than any setpoint allows: check the unit's controls and the water flow"
+  }
+ },
+ "proof": {
+  "ahu-1/supply-fan-status": {
+   "command": "ahu-1/supply-fan-command",
+   "delay": 60,
+   "priority": 2,
+   "text": "Check the fan's drive, belt and isolator"
+  },
+  "pump-1/running": {
+   "command": "pump-1/run-command",
+   "delay": 30,
+   "priority": 2,
+   "text": "Check the drive is in remote and not tripped, and its supply"
+  },
+  "hw-pump-1/running": {
+   "command": "hw-pump-1/run-command",
+   "delay": 30,
+   "priority": 2,
+   "text": "The heat pump is held off without it. Check the starter is in auto and not tripped, and its supply"
+  },
+  "hw-pump-1/flow-switch": {
+   "command": "hw-pump-1/run-command",
+   "delay": 30,
+   "priority": 2,
+   "states": [
+    "no flow",
+    "flow"
+   ],
+   "text": "The heat pump is held off without flow. Check the loop's valves are open, the strainer, and for air"
+  }
+ },
+ "offline": {
+  "ahu-1": {
+   "name": "Air-handling unit 1",
+   "points": [
+    "ahu-1/supply-air-temp",
+    "ahu-1/return-air-temp",
+    "ahu-1/supply-air-temp-setpoint",
+    "ahu-1/cooling-valve",
+    "ahu-1/supply-fan-status",
+    "ahu-1/supply-fan-command"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "pump-1": {
+   "name": "Supply pump 1 with variable-speed drive",
+   "points": [
+    "pump-1/run-command",
+    "pump-1/running",
+    "pump-1/fault",
+    "pump-1/speed-command",
+    "pump-1/speed",
+    "pump-1/power",
+    "pump-1/current"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "flow-meter-1": {
+   "name": "Discharge flow meter 1",
+   "points": [
+    "flow-meter-1/flow",
+    "flow-meter-1/volume-total",
+    "flow-meter-1/discharge-pressure"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "main-meter": {
+   "name": "Main electricity meter",
+   "points": [
+    "main-meter/active-power",
+    "main-meter/energy",
+    "main-meter/voltage"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "weather": {
+   "name": "Outdoor weather",
+   "points": [
+    "weather/outdoor-air-temp",
+    "weather/outdoor-humidity",
+    "weather/solar-radiation"
+   ],
+   "delay": 300,
+   "priority": 3
+  },
+  "grid": {
+   "name": "Electricity market, South Australia",
+   "points": [
+    "grid/sa1-price",
+    "grid/sa1-demand"
+   ],
+   "delay": 300,
+   "priority": 3
+  },
+  "air-quality": {
+   "name": "Outdoor air quality",
+   "points": [
+    "air-quality/pm2-5",
+    "air-quality/pm10",
+    "air-quality/ozone",
+    "air-quality/nitrogen-dioxide",
+    "air-quality/european-aqi"
+   ],
+   "delay": 300,
+   "priority": 3
+  },
+  "tank-1": {
+   "name": "Storage tank (remote, LoRa)",
+   "points": [
+    "tank-1/level",
+    "tank-1/water-temp",
+    "tank-1/battery"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "basement-leak-1": {
+   "name": "Basement leak sensor (LoRaWAN)",
+   "points": [
+    "basement-leak-1/leak",
+    "basement-leak-1/temperature",
+    "basement-leak-1/battery"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "ups-1": {
+   "name": "Controls UPS (SNMP)",
+   "points": [
+    "ups-1/on-battery",
+    "ups-1/battery-low",
+    "ups-1/battery-charge",
+    "ups-1/runtime",
+    "ups-1/battery-temp",
+    "ups-1/input-voltage",
+    "ups-1/output-load",
+    "ups-1/alarms",
+    "ups-1/low-battery-time"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "chw-meter-1": {
+   "name": "Chilled-water meter AHU-1 (M-Bus)",
+   "points": [
+    "chw-meter-1/energy",
+    "chw-meter-1/volume",
+    "chw-meter-1/power",
+    "chw-meter-1/flow",
+    "chw-meter-1/supply-temp",
+    "chw-meter-1/return-temp"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "office-1": {
+   "name": "Office, south zone (KNX)",
+   "points": [
+    "office-1/light",
+    "office-1/blind-position",
+    "office-1/room-temp",
+    "office-1/presence"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "chiller-1": {
+   "name": "Air-cooled chiller 1",
+   "points": [
+    "chiller-1/running",
+    "chiller-1/fault",
+    "chiller-1/leaving-water-temp",
+    "chiller-1/entering-water-temp",
+    "chiller-1/power"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "hp-1": {
+   "name": "Air-to-water heat pump 1",
+   "points": [
+    "hp-1/run-command",
+    "hp-1/supply-temp-setpoint",
+    "hp-1/running",
+    "hp-1/fault",
+    "hp-1/defrost",
+    "hp-1/leaving-water-temp",
+    "hp-1/entering-water-temp",
+    "hp-1/outdoor-air-temp",
+    "hp-1/compressor-speed",
+    "hp-1/heat-output",
+    "hp-1/power",
+    "hp-1/cop",
+    "hp-1/operating-mode",
+    "hp-1/alarm-code",
+    "hp-1/energy",
+    "hp-1/heat-energy",
+    "hp-1/run-hours",
+    "hp-1/starts",
+    "hp-1/max-supply-temp",
+    "hp-1/starts-last-hour"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "reheat-1": {
+   "name": "AHU-1 reheat coil valve",
+   "points": [
+    "reheat-1/valve",
+    "reheat-1/hw-reset-requests",
+    "reheat-1/hw-plant-requests"
+   ],
+   "delay": 300,
+   "priority": 2
+  },
+  "hw-pump-1": {
+   "name": "Heating hot-water pump 1",
+   "points": [
+    "hw-pump-1/run-command",
+    "hw-pump-1/running",
+    "hw-pump-1/flow-switch",
+    "hw-pump-1/fault"
+   ],
+   "delay": 300,
+   "priority": 2
+  }
+ }
+}

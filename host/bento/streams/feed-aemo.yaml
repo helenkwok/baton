@@ -1,0 +1,87 @@
+# Outside feed: NEM region SA1 price and demand from AEMO's public DispatchIS reports (NEMWEB), published to
+# the gateway's feed topics ext/<site>/grid/... as {"value":..,"time":"YYYY-MM-DDTHH:MM:SSZ"} (retained), where
+# the gateway's mqttd turns them into the points grid/sa1-price and grid/sa1-demand.
+# A new report comes every 5 minutes; this asks every 2 minutes and the gateway ignores a value it already has.
+# Time: SETTLEMENTDATE is the END of the 5-minute dispatch interval in NEM market time (AEST, UTC+10, no daylight
+# saving) and the report appears about 5 minutes before it, so the start of the interval is published instead.
+# Source: AEMO (Australian Energy Market Operator), https://nemweb.com.au/Reports/Current/DispatchIS_Reports/
+# SPDX-License-Identifier: Apache-2.0
+input:
+  generate:
+    interval: 2m
+    mapping: root = ""
+
+pipeline:
+  processors:
+    - http:
+        url: https://nemweb.com.au/Reports/Current/DispatchIS_Reports/
+        verb: GET
+        timeout: 30s
+    # the directory listing -> the newest report's file name
+    - mapping: |
+        let files = content().string().re_find_all("PUBLIC_DISPATCHIS_[0-9]{12}_[0-9]+\\.zip").unique().sort()
+        meta report = if $files.length() > 0 { $files.index(-1) } else { throw("no DispatchIS report listed") }
+        # the http processor sends the message as the request body: keep it empty (NEMWEB refuses a GET with one)
+        root = ""
+    - http:
+        url: https://nemweb.com.au/Reports/Current/DispatchIS_Reports/${! meta("report") }
+        verb: GET
+        timeout: 30s
+    - unarchive:
+        format: zip
+    - label: parse_dispatch
+      mapping: |
+        # position of a column in an "I" row: {"cols": [...], "name": "..."}
+        map col {
+          let name = this.name
+          root = this.cols.enumerated().filter(e -> e.value == $name).index(0).index
+        }
+        # AEMO MMS CSV: an "I" row names the columns of the "D" rows of its table that follow it
+        let region = "SA1"
+        let lines = content().string().split("\n").map_each(l -> l.trim().split(","))
+        let price_cols = $lines.filter(r -> r.length() > 3 && r.index(0) == "I" && r.index(1) == "DISPATCH" && r.index(2) == "PRICE").index(0)
+        let sum_cols = $lines.filter(r -> r.length() > 3 && r.index(0) == "I" && r.index(1) == "DISPATCH" && r.index(2) == "REGIONSUM").index(0)
+        # SETTLEMENTDATE, REGIONID and INTERVENTION sit in the same place in both tables (checked below)
+        let c_date = {"cols": $price_cols, "name": "SETTLEMENTDATE"}.apply("col")
+        let c_region = {"cols": $price_cols, "name": "REGIONID"}.apply("col")
+        let c_int = {"cols": $price_cols, "name": "INTERVENTION"}.apply("col")
+        root = if [$c_date, $c_region, $c_int] != [{"cols": $sum_cols, "name": "SETTLEMENTDATE"}.apply("col"),
+                                                {"cols": $sum_cols, "name": "REGIONID"}.apply("col"),
+                                                {"cols": $sum_cols, "name": "INTERVENTION"}.apply("col")] {
+          throw("DispatchIS PRICE and REGIONSUM columns differ")
+        }
+        let rows = $lines.filter(r -> r.length() > 8 && r.index(0) == "D" && r.index(1) == "DISPATCH" &&
+                                      r.index($c_region) == $region && r.index($c_int) == "0")
+        let price = $rows.filter(r -> r.index(2) == "PRICE").index(0)
+        let sum = $rows.filter(r -> r.index(2) == "REGIONSUM").index(0)
+        let end = $price.index($c_date).trim("\"").ts_strptime("%Y/%m/%d %H:%M:%S").ts_unix()
+        # ts_strptime reads the time as UTC: take away 10 h (AEST) and the 5-minute interval
+        let time = ($end - 36000 - 300).ts_format("2006-01-02T15:04:05Z", "UTC")
+        let site = file("/config/map-points.json").parse_json().site.name
+        root = [
+          {"topic": "ext/%s/grid/sa1-price".format($site),
+           "value": $price.index({"cols": $price_cols, "name": "RRP"}.apply("col")).number(), "time": $time},
+          {"topic": "ext/%s/grid/sa1-demand".format($site),
+           "value": $sum.index({"cols": $sum_cols, "name": "TOTALDEMAND"}.apply("col")).number(), "time": $time},
+        ]
+    - unarchive:
+        format: json_array
+    - label: to_feed_message
+      mapping: |
+        meta topic = this.topic
+        root = {"value": this.value, "time": this.time}
+    - catch:
+        - log:
+            level: WARN
+            message: "AEMO feed: ${! error() }"
+        - mapping: root = deleted()
+
+output:
+  mqtt:
+    urls: [ "tcp://${MQTT_HOST}:1883" ]
+    client_id: qnxhack-feed-aemo
+    user: feeds
+    password: ${FEEDS_MQTT_PASSWORD}
+    topic: ${! meta("topic") }
+    qos: 1
+    retained: true

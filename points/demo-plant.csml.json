@@ -1,0 +1,1009 @@
+{
+  "$base": "Collection",
+  "$name": ".csml",
+  "$$defaultLocale": "en-AU",
+  "$displayName": "Demo plant: pump station and air-handling unit",
+  "$description": "Point definitions for the QNX building gateway demo. Follows the JSON format of ISO 16484-5 Annex Z (abstract data model of Annex Y). Gateway-specific metadata is under $extensions with the prefix io.github.helenkwok.",
+  "$dataRev": 1,
+  "$extensions": {
+    "io.github.helenkwok.place": { "$base": "Sequence",
+      "$comment": "Shell after the US DOE / PNNL Small Office prototype (511 m2, one floor, 27.69 x 18.46 m, perimeter zones 5 m deep, window-to-wall ratio 0.2119; https://www.energycodes.gov/prototype-building-models), zones drawn as rectangles; with a plant room annex, a basement under it, and our central plant (the prototype has rooftop units). Schematic, not surveyed.",
+      "rooms": {
+        "plant-room": { "origin": [8, 18.66, 0], "size": [10, 7] },
+        "office-1": { "origin": [0, 0, 0], "size": [27.69, 5], "open": true, "glazing": 0.2119 },
+        "basement": { "origin": [8, 18.66, -3], "size": [10, 7] },
+        "site": { "origin": [-12, -10, 0], "size": [52, 46] },
+        "office-west": { "origin": [0, 5, 0], "size": [5, 8.46], "open": true, "glazing": 0.2119, "space": { "name": "Office, west zone", "storey": "ground" } },
+        "office-core": { "origin": [5, 5, 0], "size": [17.69, 8.46], "open": true, "space": { "name": "Office, core zone", "storey": "ground" } },
+        "office-east": { "origin": [22.69, 5, 0], "size": [5, 8.46], "open": true, "glazing": 0.2119, "space": { "name": "Office, east zone", "storey": "ground" } },
+        "office-north": { "origin": [0, 13.46, 0], "size": [27.69, 5], "open": true, "glazing": 0.2119, "space": { "name": "Office, north zone", "storey": "ground" } }
+      },
+      "gateway": { "room": "plant-room", "at": [8.3, 0.5, 1.7], "size": [0.1, 0.07, 0.03], "shape": "box" },
+      "site-feeds": { "room": "plant-room", "at": [8.5, 5.5, 3.3], "size": [0.1, 0.1, 3], "shape": "cylinder" },
+      "walls": { "height": 3.05, "thickness": 0.3 },
+      "doors": [
+        { "name": "door-entrance", "room": "office-1", "side": "south", "at": 13.85, "width": 2.0, "height": 2.4, "style": "glass" },
+        { "name": "door-north", "room": "office-north", "side": "north", "at": 3.0, "width": 1.0, "height": 2.1 },
+        { "name": "door-plant-room", "room": "plant-room", "side": "east", "at": 2.0, "width": 1.8, "height": 2.4 },
+        { "name": "door-plant-office", "room": "plant-room", "side": "south", "at": 5.0, "width": 1.0, "height": 2.1 }
+      ],
+      "roofs": [
+        { "name": "office-roof", "room": "office-1", "kind": "gable", "covers": [0, 0, 27.69, 18.46], "base": 3.05, "overhang": 0.5, "pitch": 0.3333 },
+        { "name": "plant-room-roof", "room": "plant-room", "kind": "flat", "covers": [-0.3, 0, 10.3, 7.3], "base": 3.05, "overhang": 0.1, "thickness": 0.25 }
+      ],
+      "fixtures": [
+        { "name": "switchboard", "entity": "IfcElectricDistributionBoard", "type": "SWITCHBOARD", "display": "Main switchboard", "room": "plant-room", "at": [6.8, 0.3, 0], "size": [1.6, 0.5, 2.0] },
+        { "name": "controls-panel", "entity": "IfcUnitaryControlElement", "type": "CONTROLPANEL", "display": "Controls panel (gateway, flow controller)", "room": "plant-room", "at": [8.3, 0.25, 0], "size": [0.8, 0.4, 2.0] },
+        { "name": "isolating-valve", "entity": "IfcValve", "type": "ISOLATING", "display": "Isolating valve, pump suction", "room": "plant-room", "at": [9.0, 5.5, 0.2], "size": [0.4, 0.3, 0.35] },
+        { "name": "water-main", "entity": "IfcValve", "type": "ISOLATING", "display": "Water main connection", "room": "site", "at": [32.0, 34.16, 0.2], "size": [0.4, 0.3, 0.35] },
+        { "name": "diffuser-south", "entity": "IfcAirTerminal", "type": "DIFFUSER", "display": "Supply diffuser, south zone", "room": "office-1", "at": [13.85, 2.5, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "diffuser-north", "entity": "IfcAirTerminal", "type": "DIFFUSER", "display": "Supply diffuser, north zone", "room": "office-north", "at": [11.35, 2.54, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "diffuser-core", "entity": "IfcAirTerminal", "type": "DIFFUSER", "display": "Supply diffuser, core zone", "room": "office-core", "at": [8.85, 4.23, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "diffuser-west", "entity": "IfcAirTerminal", "type": "DIFFUSER", "display": "Supply diffuser, west zone", "room": "office-west", "at": [2.5, 4.23, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "diffuser-east", "entity": "IfcAirTerminal", "type": "DIFFUSER", "display": "Supply diffuser, east zone", "room": "office-east", "at": [2.5, 4.23, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "return-grille", "entity": "IfcAirTerminal", "type": "GRILLE", "display": "Return grille, core zone", "room": "office-core", "at": [11.35, 6.0, 2.5], "size": [0.6, 0.6, 0.15] },
+        { "name": "desk-s1", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-1", "at": [3.0, 2.0, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-s2", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-1", "at": [6.5, 2.0, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-s3", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-1", "at": [18.0, 2.0, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-s4", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-1", "at": [21.5, 2.0, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-s5", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-1", "at": [25.0, 2.0, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-n1", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-north", "at": [6.5, 2.8, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-n2", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-north", "at": [17.0, 2.8, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-n3", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-north", "at": [21.0, 2.8, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "desk-n4", "entity": "IfcFurniture", "type": "DESK", "display": "Desk", "room": "office-north", "at": [25.0, 2.8, 0], "size": [1.4, 0.7, 0.73] },
+        { "name": "meeting-table", "entity": "IfcFurniture", "type": "TABLE", "display": "Meeting table", "room": "office-core", "at": [4.0, 4.23, 0], "size": [2.4, 1.2, 0.73] },
+        { "name": "car-park", "entity": "IfcSlab", "type": "PAVING", "display": "Car park", "room": "site", "at": [26.0, 4.0, 0], "size": [26.0, 7.0, 0.05] },
+        { "name": "path", "entity": "IfcSlab", "type": "PAVING", "display": "Path to the entrance", "room": "site", "at": [25.85, 8.6, 0], "size": [2.5, 2.2, 0.05] },
+        { "name": "fence-south", "entity": "IfcRailing", "type": "FENCE", "display": "Fence", "room": "site", "at": [26.0, 0.1, 0], "size": [52.0, 0.1, 1.8] },
+        { "name": "fence-north", "entity": "IfcRailing", "type": "FENCE", "display": "Fence", "room": "site", "at": [26.0, 45.9, 0], "size": [52.0, 0.1, 1.8] },
+        { "name": "fence-west", "entity": "IfcRailing", "type": "FENCE", "display": "Fence", "room": "site", "at": [0.1, 23.0, 0], "size": [0.1, 46.0, 1.8] },
+        { "name": "fence-east", "entity": "IfcRailing", "type": "FENCE", "display": "Fence", "room": "site", "at": [51.9, 23.0, 0], "size": [0.1, 46.0, 1.8] },
+        { "name": "tree-1", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [3.0, 6.0, 0], "size": [3.0, 3.0, 5.0] },
+        { "name": "tree-2", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [3.5, 16.0, 0], "size": [3.0, 3.0, 5.5] },
+        { "name": "tree-3", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [46.0, 6.0, 0], "size": [3.0, 3.0, 5.0] },
+        { "name": "tree-4", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [46.5, 17.0, 0], "size": [3.4, 3.4, 6.0] },
+        { "name": "tree-5", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [45.0, 29.0, 0], "size": [3.0, 3.0, 5.0] },
+        { "name": "tree-6", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [44.0, 41.0, 0], "size": [3.2, 3.2, 5.5] },
+        { "name": "tree-7", "entity": "IfcGeographicElement", "type": "VEGETATION", "display": "Tree", "room": "site", "at": [12.0, 42.0, 0], "size": [3.0, 3.0, 5.0] }
+      ],
+      "pipes": [
+        { "name": "chw-supply", "system": "chilled-water", "room": "plant-room", "diameter": 0.08, "from": "chiller-1", "to": "ahu-1",
+          "path": [[4.4, 9.19, 0.6], [4.4, 4.0, 0.6], [2.0, 4.0, 0.6], [2.0, 2.35, 0.6]] },
+        { "name": "chw-return", "system": "chilled-water", "room": "plant-room", "diameter": 0.08, "from": "ahu-1", "to": "chiller-1",
+          "path": [[3.2, 2.35, 0.6], [3.2, 3.4, 0.6], [6.45, 3.4, 0.6], [6.45, 9.19, 0.6]] },
+        { "name": "hhw-supply", "system": "heating-hot-water", "room": "plant-room", "diameter": 0.065, "from": "hp-1", "to": "ahu-1",
+          "path": [[9.0, 9.29, 1.2], [9.0, 3.9, 1.2], [3.9, 3.9, 1.2], [3.9, 2.35, 1.2]] },
+        { "name": "hhw-return", "system": "heating-hot-water", "room": "plant-room", "diameter": 0.065, "from": "ahu-1", "to": "hp-1",
+          "path": [[2.5, 2.35, 1.2], [2.5, 4.4, 1.2], [9.8, 4.4, 1.2], [9.8, 9.29, 1.2]] },
+        { "name": "ws-main", "system": "water-supply", "room": "plant-room", "diameter": 0.1, "from": "water-main", "to": "isolating-valve",
+          "path": [[11.8, 5.5, 0.375], [9.2, 5.5, 0.375]] },
+        { "name": "ws-suction", "system": "water-supply", "room": "plant-room", "diameter": 0.1, "from": "isolating-valve", "to": "pump-1",
+          "path": [[8.8, 5.5, 0.375], [7.35, 5.5, 0.375]] },
+        { "name": "ws-discharge", "system": "water-supply", "room": "plant-room", "diameter": 0.1, "from": "pump-1", "to": "flow-meter-1",
+          "path": [[6.65, 5.5, 0.375], [5.85, 5.5, 0.375]] },
+        { "name": "ws-to-tank", "system": "water-supply", "room": "plant-room", "diameter": 0.1, "from": "flow-meter-1", "to": "tank-1",
+          "path": [[5.35, 5.5, 0.375], [-12.5, 5.5, 0.375]] }
+      ],
+      "ducts": [
+        { "name": "sa-north", "system": "supply-air", "room": "plant-room", "size": [0.45, 0.3], "from": "ahu-1", "to": "diffuser-north",
+          "path": [[3.35, 1.6, 1.8], [3.35, 1.6, 2.8], [3.35, -2.66, 2.8], [3.35, -2.66, 2.65]] },
+        { "name": "sa-core", "system": "supply-air", "room": "plant-room", "size": [0.45, 0.3], "from": "ahu-1", "to": "diffuser-core",
+          "path": [[3.35, 1.6, 1.8], [3.35, 1.6, 2.8], [3.35, -9.43, 2.8], [5.85, -9.43, 2.8], [5.85, -9.43, 2.65]] },
+        { "name": "sa-south", "system": "supply-air", "room": "plant-room", "size": [0.45, 0.3], "from": "ahu-1", "to": "diffuser-south",
+          "path": [[3.35, 1.6, 1.8], [3.35, 1.6, 2.8], [3.35, -16.16, 2.8], [5.85, -16.16, 2.8], [5.85, -16.16, 2.65]] },
+        { "name": "sa-west", "system": "supply-air", "room": "plant-room", "size": [0.45, 0.3], "from": "ahu-1", "to": "diffuser-west",
+          "path": [[3.35, 1.6, 1.8], [3.35, 1.6, 2.8], [3.35, -9.43, 2.8], [-5.5, -9.43, 2.8], [-5.5, -9.43, 2.65]] },
+        { "name": "sa-east", "system": "supply-air", "room": "plant-room", "size": [0.45, 0.3], "from": "ahu-1", "to": "diffuser-east",
+          "path": [[3.35, 1.6, 1.8], [3.35, 1.6, 2.8], [3.35, -9.43, 2.8], [17.19, -9.43, 2.8], [17.19, -9.43, 2.65]] },
+        { "name": "ra-core", "system": "return-air", "room": "plant-room", "size": [0.55, 0.3], "from": "return-grille", "to": "ahu-1",
+          "path": [[8.35, -7.66, 2.65], [8.35, -7.66, 2.8], [8.35, 2.6, 2.8], [1.85, 2.6, 2.8], [1.85, 1.6, 2.8], [1.85, 1.6, 1.8]] }
+      ]
+    }
+  },
+
+  "ahu-1": {
+    "$base": "Collection",
+    "$displayName": "Air-handling unit 1",
+    "$description": "BACnet/IP controller (simulated), device instance 1001.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcUnitaryEquipment", "type": "AIRHANDLER" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [2.6, 1.6, 0], "size": [3.0, 1.5, 1.8], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "air-handling-unit",
+        "protocol": "bacnet-ip",
+        "device": 1001,
+        "connection": "ahu-1"
+      }
+    },
+    "supply-air-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Supply air temperature",
+      "$minimum": -10, "$maximum": 60,
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "TEMPERATURESENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [3.9, 1.6, 1.8], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-input,1", "poll-ms": 2000 } }
+    },
+    "return-air-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Return air temperature",
+      "$minimum": -10, "$maximum": 60,
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "TEMPERATURESENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [1.3, 1.6, 1.8], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-input,2", "poll-ms": 2000 } }
+    },
+    "supply-air-temp-setpoint": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Supply air temperature setpoint",
+      "$writable": true, "$minimum": 10, "$maximum": 30,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-value,1", "poll-ms": 5000 } }
+    },
+    "cooling-valve": {
+      "$base": "Real", "$value": 0, "$units": "percent",
+      "$displayName": "Cooling valve position",
+      "$minimum": 0, "$maximum": 100,
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcActuator", "type": "ELECTRICACTUATOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [2.0, 3.0, 0.66], "size": [0.25, 0.25, 0.25], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-output,1", "poll-ms": 2000 } }
+    },
+    "supply-fan-status": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Supply fan running",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "proof-of": "ahu-1/supply-fan-command", "delay": 60, "priority": 2, "text": "Check the fan's drive, belt and isolator"}, "io.github.helenkwok.point": { "$base": "Sequence", "object": "binary-input,1", "poll-ms": 2000 } }
+    },
+    "supply-fan-command": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Supply fan start/stop command",
+      "$writable": true,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "object": "binary-output,1", "poll-ms": 5000 } }
+    }
+  },
+
+  "pump-1": {
+    "$base": "Collection",
+    "$displayName": "Supply pump 1 with variable-speed drive",
+    "$description": "Variable-speed drive on Modbus RTU (simulated), unit 1, over the Raspberry Pi UART.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcPump", "type": "ENDSUCTION" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [7.0, 5.5, 0], "size": [0.7, 0.7, 0.7], "shape": "cylinder" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "pump",
+        "protocol": "modbus-rtu",
+        "device": 1,
+        "connection": "field-rtu"
+      }
+    },
+    "run-command": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Run command", "$writable": true,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "coil", "address": 0, "poll-ms": 2000 } }
+    },
+    "running": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Running",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "proof-of": "pump-1/run-command", "delay": 30, "priority": 2, "text": "Check the drive is in remote and not tripped, and its supply"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 0, "poll-ms": 1000 } }
+    },
+    "fault": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Drive fault",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 2 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 1, "poll-ms": 1000 } }
+    },
+    "speed-command": {
+      "$base": "Real", "$value": 0, "$units": "percent",
+      "$displayName": "Speed command", "$writable": true,
+      "$minimum": 0, "$maximum": 100,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "holding-register", "address": 0, "encoding": "uint16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "speed": {
+      "$base": "Real", "$value": 0, "$units": "hertz",
+      "$displayName": "Output frequency",
+      "$minimum": 0, "$maximum": 50,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 0, "encoding": "uint16", "scale": 0.1, "poll-ms": 1000 } }
+    },
+    "power": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts",
+      "$displayName": "Motor power",
+      "$minimum": 0, "$maximum": 30,
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "submeter" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 1, "encoding": "uint16", "scale": 0.01, "poll-ms": 1000 } }
+    },
+    "current": {
+      "$base": "Real", "$value": 0, "$units": "amperes",
+      "$displayName": "Motor current",
+      "$minimum": 0, "$maximum": 60,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 2, "encoding": "uint16", "scale": 0.1, "poll-ms": 1000 } }
+    },
+    "specific-energy": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "kWh/m³",
+      "$displayName": "Pumping energy per cubic metre",
+      "$description": "Calculated on the gateway: pump-1/power divided by flow-meter-1/flow.",
+      "$minimum": 0, "$maximum": 5,
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "intensity" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "calculated": "pump-1/power / flow-meter-1/flow", "poll-ms": 1000 } }
+    }
+  },
+
+  "flow-meter-1": {
+    "$base": "Collection",
+    "$displayName": "Discharge flow meter 1",
+    "$description": "Electromagnetic flow meter on Modbus RTU (simulated), unit 2, same serial line as pump-1.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcFlowMeter", "type": "WATERMETER" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [5.6, 5.5, 0.2], "size": [0.5, 0.35, 0.35], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "flow-meter",
+        "protocol": "modbus-rtu",
+        "device": 2,
+        "connection": "field-rtu"
+      }
+    },
+    "flow": {
+      "$base": "Real", "$value": 0, "$units": "cubic-meters-per-hour",
+      "$displayName": "Flow rate",
+      "$minimum": 0, "$maximum": 500,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 0, "encoding": "float32-abcd", "poll-ms": 1000 } }
+    },
+    "volume-total": {
+      "$base": "Real", "$value": 0, "$units": "cubic-meters",
+      "$displayName": "Totalised volume",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 2, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    },
+    "discharge-pressure": {
+      "$base": "Real", "$value": 0, "$units": "kilopascals",
+      "$displayName": "Discharge pressure",
+      "$minimum": 0, "$maximum": 1000,
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "PRESSURESENSOR", "serves": "pump-1" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [6.25, 5.5, 0.45], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 4, "encoding": "float32-abcd", "poll-ms": 1000 } }
+    }
+  },
+
+  "main-meter": {
+    "$base": "Collection",
+    "$displayName": "Main electricity meter",
+    "$description": "Three-phase energy meter on Modbus TCP (simulated), unit 1.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcFlowMeter", "type": "ENERGYMETER" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [7.1, 0.6, 1.3], "size": [0.3, 0.1, 0.4], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "electricity-meter",
+        "protocol": "modbus-tcp",
+        "device": 1,
+        "connection": "field-tcp"
+      }
+    },
+    "active-power": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts",
+      "$displayName": "Active power",
+      "$minimum": 0, "$maximum": 200,
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "site-total" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 0, "encoding": "float32-abcd", "poll-ms": 1000 } }
+    },
+    "energy": {
+      "$base": "Real", "$value": 0, "$units": "kilowatt-hours",
+      "$displayName": "Active energy import",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 2, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    },
+    "voltage": {
+      "$base": "Real", "$value": 0, "$units": "volts",
+      "$displayName": "Line voltage L1-N",
+      "$minimum": 0, "$maximum": 300,
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "low": 207, "high": 253, "deadband": 2, "delay": 60, "priority": 3, "text": "Supply voltage outside 230 V +-10 %: tell the electrical contractor"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 4, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    }
+  },
+
+  "weather": {
+    "$base": "Collection",
+    "$displayName": "Outdoor weather",
+    "$description": "Open-Meteo current conditions for the site (weather data by Open-Meteo.com, CC BY 4.0), written to the gateway from the host.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSite" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence", "offline-priority": 3,
+        "kind": "weather",
+        "protocol": "open-meteo",
+        "connection": "weather"
+      }
+    },
+    "outdoor-air-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Outdoor air temperature",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "field": "temperature_2m", "poll-ms": 900000 } }
+    },
+    "outdoor-humidity": {
+      "$base": "Real", "$value": 0, "$units": "percent-relative-humidity",
+      "$displayName": "Outdoor relative humidity",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "field": "relative_humidity_2m", "poll-ms": 900000 } }
+    },
+    "solar-radiation": {
+      "$base": "Real", "$value": 0, "$units": "watts-per-square-meter",
+      "$displayName": "Shortwave solar radiation",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "field": "shortwave_radiation", "poll-ms": 900000 } }
+    }
+  },
+
+  "grid": {
+    "$base": "Collection",
+    "$displayName": "Electricity market, South Australia",
+    "$description": "NEM region SA1, 5-minute dispatch interval: price and demand from AEMO's public DispatchIS reports (Source: AEMO), fed over MQTT by the host-side pipeline with the interval's own time.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSite" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "offline-priority": 3, "kind": "grid", "protocol": "mqtt" }
+    },
+    "sa1-price": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "$/MWh",
+      "$displayName": "SA1 spot price",
+      "$description": "Regional reference price (RRP) of the dispatch interval; can be negative.",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 300000 } }
+    },
+    "sa1-demand": {
+      "$base": "Real", "$value": 0, "$units": "megawatts",
+      "$displayName": "SA1 total demand",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 300000 } }
+    }
+  },
+
+  "air-quality": {
+    "$base": "Collection",
+    "$displayName": "Outdoor air quality",
+    "$description": "Modelled, not measured: Open-Meteo air quality from CAMS global (about 45 km grid, hourly) for the site (data by Open-Meteo.com, CC BY 4.0; Copernicus Atmosphere Monitoring Service), fed over MQTT by the host-side pipeline.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSite" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "offline-priority": 3, "kind": "air-quality", "protocol": "mqtt" }
+    },
+    "pm2-5": {
+      "$base": "Real", "$value": 0, "$units": "micrograms-per-cubic-meter",
+      "$displayName": "PM2.5",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 3600000 } }
+    },
+    "pm10": {
+      "$base": "Real", "$value": 0, "$units": "micrograms-per-cubic-meter",
+      "$displayName": "PM10",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 3600000 } }
+    },
+    "ozone": {
+      "$base": "Real", "$value": 0, "$units": "micrograms-per-cubic-meter",
+      "$displayName": "Ozone",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 3600000 } }
+    },
+    "nitrogen-dioxide": {
+      "$base": "Real", "$value": 0, "$units": "micrograms-per-cubic-meter",
+      "$displayName": "Nitrogen dioxide",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 3600000 } }
+    },
+    "european-aqi": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "EAQI",
+      "$displayName": "European air quality index",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "poll-ms": 3600000 } }
+    }
+  },
+
+  "flow-loop-1": {
+    "$base": "Collection",
+    "$displayName": "Pump flow control loop",
+    "$description": "PI controller on the gateway (ctrld): holds flow-meter-1/flow at the setpoint by commanding pump-1/speed-command at priority 16, the lowest, so any operator or BMS command overrides it.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcController", "type": "PROPORTIONAL", "serves": "pump-1" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [8.3, 0.5, 0.9], "size": [0.5, 0.1, 0.6], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "controller",
+        "protocol": "control",
+        "connection": "flow-loop-1",
+        "measured": "flow-meter-1/flow",
+        "command": "pump-1/speed-command",
+        "priority": 16,
+        "kp": 0.05,
+        "ki": 0.1,
+        "period-ms": 1000,
+        "deadband": 0.5
+      }
+    },
+    "enable": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Loop enable", "$writable": true,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "enable" } }
+    },
+    "setpoint": {
+      "$base": "Real", "$value": 0, "$units": "cubic-meters-per-hour",
+      "$displayName": "Flow setpoint", "$writable": true,
+      "$minimum": 0, "$maximum": 300,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "setpoint" } }
+    },
+    "output": {
+      "$base": "Real", "$value": 0, "$units": "percent",
+      "$displayName": "Loop output (speed command)",
+      "$minimum": 0, "$maximum": 100,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "output" } }
+    },
+    "latency": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "µs",
+      "$displayName": "Loop start latency (worst of the last minute)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "latency" } }
+    }
+  },
+
+  "tank-1": {
+    "$base": "Collection",
+    "$displayName": "Storage tank (remote, LoRa)",
+    "$description": "Water storage tank fed by pump-1, away from the plant room: a battery node sends its readings every 30 s over raw LoRa (920.0 MHz, 125 kHz, SF9, 2 dBm) to the gateway's radio; frames carry the node's time and a 4-byte HMAC-SHA256 tag.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcTank", "type": "STORAGE", "in": "site" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [6.0, 34.16, 0], "size": [3.0, 3.0, 3.0], "shape": "cylinder" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "tank", "protocol": "lora", "connection": "lora-1", "device": 1 }
+    },
+    "level": {
+      "$base": "Real", "$value": 0, "$units": "percent", "$minimum": 0, "$maximum": 100,
+      "$displayName": "Tank level",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "low": 10, "deadband": 5, "delay": 300, "priority": 2, "text": "Storage nearly empty: check the supply pump and look for leaks"}, "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "LEVELSENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [6.0, 34.16, 3.0], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "field": 0, "encoding": "int16", "scale": 0.1, "poll-ms": 30000 } }
+    },
+    "water-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Water temperature",
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "TEMPERATURESENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [7.55, 33.4, 0.4], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "field": 1, "encoding": "int16", "scale": 0.01, "poll-ms": 30000 } }
+    },
+    "battery": {
+      "$base": "Real", "$value": 0, "$units": "volts", "$minimum": 3.0, "$maximum": 4.3,
+      "$displayName": "Node battery",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "low": 3.4, "deadband": 0.1, "delay": 600, "priority": 3, "text": "Replace or recharge the tank node's battery soon"}, "io.github.helenkwok.ifc": { "$base": "Sequence", "on": "level" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "field": 2, "encoding": "uint16", "scale": 0.001, "poll-ms": 30000 } }
+    }
+  },
+
+  "basement-leak-1": {
+    "$base": "Collection",
+    "$displayName": "Basement leak sensor (LoRaWAN)",
+    "$description": "LoRaWAN leak sensor in the basement, through The Things Stack (The Things Network, au1 cluster): uplinks decoded by the application's payload formatter and read by the gateway over MQTT with TLS; the time is when the network server received the uplink. Sends a heartbeat every hour, and at once when it detects water.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "MOISTURESENSOR", "in": "basement" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [5.0, 3.5, 0], "size": [0.15, 0.15, 0.15], "shape": "box" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "leak-sensor", "protocol": "lorawan", "connection": "tts-1", "end-device": "qnx-device-demo" }
+    },
+    "leak": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Water leak",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 1 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "field": "leak", "poll-ms": 3600000 } }
+    },
+    "temperature": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Basement temperature",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "field": "temperature", "poll-ms": 3600000 } }
+    },
+    "battery": {
+      "$base": "Real", "$value": 0, "$units": "volts", "$minimum": 2.8, "$maximum": 3.7,
+      "$displayName": "Sensor battery",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "low": 3.0, "deadband": 0.1, "delay": 0, "priority": 3, "text": "Replace the leak sensor's battery: without it a leak goes unreported"}, "io.github.helenkwok.point": { "$base": "Sequence", "field": "battery", "poll-ms": 3600000 } }
+    }
+  },
+
+  "ups-1": {
+    "$base": "Collection",
+    "$displayName": "Controls UPS (SNMP)",
+    "$description": "Uninterruptible power supply for the controls cabinet (gateway, network switch, field I/O), read over SNMPv3 with authentication and encryption (HMAC-SHA-256, AES-128) from its network card's standard UPS-MIB (RFC 1628).",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcElectricFlowStorageDevice", "type": "UPS" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [9.35, 0.45, 0], "size": [0.6, 0.8, 1.2], "shape": "box" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "ups", "protocol": "snmp", "connection": "ups-1-snmp" }
+    },
+    "on-battery": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "On battery",
+      "$description": "upsOutputSource is battery(5): mains has failed and the UPS is carrying the load.",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 2 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.4.1.0", "true-values": [5], "poll-ms": 5000 } }
+    },
+    "battery-low": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Battery low",
+      "$description": "upsBatteryStatus is batteryLow(3) or batteryDepleted(4): the remaining run time is below the low-battery warning time.",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 1 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.2.1.0", "true-values": [3, 4], "poll-ms": 5000 } }
+    },
+    "battery-charge": {
+      "$base": "Real", "$value": 0, "$units": "percent", "$minimum": 0, "$maximum": 100,
+      "$displayName": "Battery charge",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.2.4.0", "poll-ms": 10000 } }
+    },
+    "runtime": {
+      "$base": "Real", "$value": 0, "$units": "minutes",
+      "$displayName": "Run time on battery",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.2.3.0", "poll-ms": 10000 } }
+    },
+    "battery-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius", "$minimum": 0, "$maximum": 40,
+      "$displayName": "Battery temperature",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "high": 35, "deadband": 2, "delay": 300, "priority": 2, "text": "Battery too warm: check the room's ventilation (heat shortens battery life)"}, "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.2.7.0", "poll-ms": 10000 } }
+    },
+    "input-voltage": {
+      "$base": "Real", "$value": 0, "$units": "volts",
+      "$displayName": "Input voltage",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.3.3.1.3.1", "poll-ms": 5000 } }
+    },
+    "output-load": {
+      "$base": "Real", "$value": 0, "$units": "percent", "$minimum": 0, "$maximum": 80,
+      "$displayName": "Output load",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.4.4.1.5.1", "poll-ms": 10000 } }
+    },
+    "alarms": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Active alarms",
+      "$description": "upsAlarmsPresent: the number of rows in the UPS's alarm table.",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "above": 0, "priority": 3 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.6.1.0", "poll-ms": 5000 } }
+    },
+    "low-battery-time": {
+      "$base": "Real", "$value": 0, "$units": "minutes", "$minimum": 1, "$maximum": 30, "$writable": true,
+      "$displayName": "Low-battery warning time",
+      "$description": "upsConfigLowBattTime: the UPS reports battery low when the remaining run time falls below this. Written with SNMP SET.",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "oid": "1.3.6.1.2.1.33.1.9.7.0", "poll-ms": 30000 } }
+    }
+  },
+
+  "chw-meter-1": {
+    "$base": "Collection",
+    "$displayName": "Chilled-water meter AHU-1 (M-Bus)",
+    "$description": "Thermal energy meter (cooling) on the chilled-water coil of AHU-1, primary address 1 on an M-Bus line behind a level converter with a TCP port. Read with REQ_UD2; the records come normalised by libmbus (Wh, m3, W, m3/h, degrees C).",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcFlowMeter", "type": "ENERGYMETER" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [5.4, 6.85, 1.2], "size": [0.4, 0.2, 0.6], "shape": "box" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "thermal-energy-meter", "protocol": "mbus", "connection": "mbus-1", "device": 1 }
+    },
+    "energy": {
+      "$base": "Real", "$value": 0, "$units": "kilowatt-hours",
+      "$displayName": "Cooling energy",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "record": 0, "scale": 0.001, "poll-ms": 30000 } }
+    },
+    "volume": {
+      "$base": "Real", "$value": 0, "$units": "cubic-meters",
+      "$displayName": "Chilled-water volume",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "record": 1, "poll-ms": 30000 } }
+    },
+    "power": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts", "$minimum": 0, "$maximum": 40,
+      "$displayName": "Cooling power",
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "cooling" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "record": 2, "scale": 0.001, "poll-ms": 10000 } }
+    },
+    "flow": {
+      "$base": "Real", "$value": 0, "$units": "cubic-meters-per-hour",
+      "$displayName": "Chilled-water flow",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "record": 3, "poll-ms": 10000 } }
+    },
+    "supply-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius", "$minimum": 4, "$maximum": 12,
+      "$displayName": "Chilled-water supply temperature",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "record": 4, "poll-ms": 10000 } }
+    },
+    "return-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Chilled-water return temperature",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "record": 5, "poll-ms": 10000 } }
+    }
+  },
+
+  "office-1": {
+    "$base": "Collection",
+    "$displayName": "Office, south zone (KNX)",
+    "$description": "Lighting, blind and room sensors of the office's south zone on KNX, reached through KNXnet/IP routing (multicast 224.0.23.12, UDP 3671) as KNX IP devices and routers use it. Commands go to the actuators' switching addresses; values come from their status addresses.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSpace", "type": "INTERNAL", "storey": "ground" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "room", "protocol": "knx", "connection": "knx-1" }
+    },
+    "light": {
+      "$base": "Boolean", "$value": false, "$writable": true,
+      "$displayName": "Office light",
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcLightFixture", "type": "POINTSOURCE" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [8.5, 2.5, 2.6], "size": [0.6, 0.6, 0.08], "shape": "cylinder" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "group": "2/1/1", "write-group": "2/1/0", "dpt": "1.001", "override": "auto-release", "poll-ms": 300000 } }
+    },
+    "blind-position": {
+      "$base": "Real", "$value": 0, "$units": "percent", "$minimum": 0, "$maximum": 100, "$writable": true,
+      "$displayName": "Blind position (0 % open, 100 % closed)",
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcShadingDevice", "type": "JALOUSIE" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [4.615, 0.05, 0.9], "size": [1.33, 0.05, 1.5], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "group": "2/2/1", "write-group": "2/2/0", "dpt": "5.001", "override": "auto-release", "poll-ms": 300000 } }
+    },
+    "room-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius", "$minimum": 16, "$maximum": 28,
+      "$displayName": "Office temperature",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "low": 18, "high": 26, "deadband": 0.5, "delay": 900, "priority": 3, "text": "Outside the comfort range: check the office's heating and cooling"}, "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "TEMPERATURESENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [3.07, 0.08, 1.5], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "group": "2/3/1", "dpt": "9.001", "poll-ms": 60000 } }
+    },
+    "presence": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Office occupied",
+      "$extensions": { "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSensor", "type": "MOVEMENTSENSOR" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [6.0, 2.5, 2.85], "size": [0.15, 0.15, 0.15], "shape": "box" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "group": "2/4/1", "dpt": "1.018", "poll-ms": 300000 } }
+    }
+  },
+
+  "forecast": {
+    "$base": "Collection",
+    "$displayName": "Forecasts made on the gateway",
+    "$description": "gateway/forecastd: ridge regression on the gateway's own hourly history and the Open-Meteo hourly weather forecast; empty until a day of history.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcSite" },
+      "io.github.helenkwok.equipment": { "$base": "Sequence", "kind": "forecast", "protocol": "forecast", "connection": "weather" }
+    },
+    "ahu-return-air-temp-3h": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "AHU-1 return air temperature in 3 h (forecast)",
+      "$minimum": -10, "$maximum": 60,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "ahu-1/return-air-temp", "hours": 3, "poll-ms": 300000 } }
+    },
+    "ahu-return-air-temp-6h": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "AHU-1 return air temperature in 6 h (forecast)",
+      "$minimum": -10, "$maximum": 60,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "ahu-1/return-air-temp", "hours": 6, "poll-ms": 300000 } }
+    },
+    "ahu-return-air-temp-3h-error": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Mean error of the 3 h return air forecast (last 24 h)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "ahu-1/return-air-temp", "hours": 3, "metric": "mae", "poll-ms": 300000 } }
+    },
+    "sa1-demand-1h": {
+      "$base": "Real", "$value": 0, "$units": "megawatts",
+      "$displayName": "SA1 demand in 1 h (forecast)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "grid/sa1-demand", "hours": 1, "poll-ms": 300000 } }
+    },
+    "sa1-demand-3h": {
+      "$base": "Real", "$value": 0, "$units": "megawatts",
+      "$displayName": "SA1 demand in 3 h (forecast)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "grid/sa1-demand", "hours": 3, "poll-ms": 300000 } }
+    },
+    "sa1-demand-1h-error": {
+      "$base": "Real", "$value": 0, "$units": "megawatts",
+      "$displayName": "Mean error of the 1 h SA1 demand forecast (last 24 h)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "target": "grid/sa1-demand", "hours": 1, "metric": "mae", "poll-ms": 300000 } }
+    }
+  },
+
+  "chiller-1": {
+    "$base": "Collection",
+    "$displayName": "Air-cooled chiller 1",
+    "$description": "Air-cooled chiller with a built-in chilled-water pump, on its pad outside the plant room; Modbus TCP (simulated), unit 2, on the same converter as the main meter. Serves AHU-1's cooling coil.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcChiller", "type": "AIRCOOLED", "in": "site" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [25.0, 38.5, 0], "size": [3.4, 1.3, 1.9], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "chiller",
+        "protocol": "modbus-tcp",
+        "device": 2,
+        "connection": "field-tcp"
+      }
+    },
+    "running": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Chiller running",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 0, "poll-ms": 2000 } }
+    },
+    "fault": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Chiller fault",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 2 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 1, "poll-ms": 2000 } }
+    },
+    "leaving-water-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Chilled water leaving temperature",
+      "$minimum": 4, "$maximum": 15,
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "high": 10, "deadband": 1, "delay": 600, "priority": 3, "text": "Too warm to dehumidify: check the chiller is running and its load"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 0, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    },
+    "entering-water-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Chilled water entering temperature",
+      "$minimum": 4, "$maximum": 20,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 2, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    },
+    "power": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts",
+      "$displayName": "Chiller electrical power",
+      "$minimum": 0, "$maximum": 40,
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "submeter" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 4, "encoding": "float32-abcd", "poll-ms": 5000 } }
+    }
+  },
+
+  "hp-1": {
+    "$base": "Collection",
+    "$displayName": "Air-to-water heat pump 1",
+    "$description": "Inverter air-to-water heat pump, 40 kW at A7/W45 (EN 14511, COP 3.17), modelled on a real R290 unit's published data (Mitsubishi Electric CAHV-Z450YA-HPB), on its pad beside the chiller; heats the heating hot-water loop: AHU-1's reheat coil, the offices and hot-water preheat. Modbus TCP (simulated), unit 3, on the same converter as the main meter. Its efficiency (COP) falls as the water it must make gets hotter, so the supply-water setpoint is reset from the outdoor temperature (hw-reset-1).",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcUnitaryEquipment", "type": "USERDEFINED", "objectType": "HEATPUMP", "in": "site" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [29.5, 38.5, 0], "size": [2.4, 1.1, 1.6], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "heat-pump",
+        "protocol": "modbus-tcp",
+        "device": 3,
+        "connection": "field-tcp"
+      }
+    },
+    "run-command": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Run command", "$writable": true,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "coil", "address": 0, "poll-ms": 2000 } }
+    },
+    "supply-temp-setpoint": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Supply water temperature setpoint", "$writable": true,
+      "$description": "Leaving hot-water temperature the heat pump holds. The gateway resets it from the outdoor temperature at priority 16 (hw-reset-1); an operator override at a higher priority holds it fixed.",
+      "$minimum": 25, "$maximum": 65,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "holding-register", "address": 0, "encoding": "uint16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "running": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Compressor running",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 0, "poll-ms": 2000 } }
+    },
+    "fault": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Heat pump fault",
+      "$description": "True while the unit is tripped (it restarts by itself after 10 minutes) or locked out after three trips in an hour (cycle the run command to reset); the alarm code says why.",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 2 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 1, "poll-ms": 2000 } }
+    },
+    "defrost": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Defrost active",
+      "$description": "Reverse-cycle defrost of the outdoor coil: the unit takes heat from the loop for a few minutes; frost builds when it runs in cold, humid air (about 0 to 5 °C).",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 2, "poll-ms": 2000 } }
+    },
+    "leaving-water-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Hot water leaving temperature",
+      "$minimum": 15, "$maximum": 70,
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "high": 68, "deadband": 2, "delay": 120, "priority": 2, "text": "Hotter than any setpoint allows: check the unit's controls and the water flow"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 0, "encoding": "int16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "entering-water-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Hot water entering temperature",
+      "$minimum": 15, "$maximum": 70,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 1, "encoding": "int16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "outdoor-air-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Outdoor air temperature (unit sensor)",
+      "$minimum": -30, "$maximum": 50,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 2, "encoding": "int16", "scale": 0.1, "poll-ms": 5000 } }
+    },
+    "compressor-speed": {
+      "$base": "Real", "$value": 0, "$units": "percent",
+      "$displayName": "Compressor speed",
+      "$minimum": 0, "$maximum": 100,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 3, "encoding": "uint16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "heat-output": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts",
+      "$displayName": "Heat output",
+      "$minimum": 0, "$maximum": 80,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 4, "encoding": "uint16", "scale": 0.1, "poll-ms": 2000 } }
+    },
+    "power": {
+      "$base": "Real", "$value": 0, "$units": "kilowatts",
+      "$displayName": "Heat pump electrical power",
+      "$minimum": 0, "$maximum": 40,
+      "$extensions": { "io.github.helenkwok.energy": { "$base": "Sequence", "role": "submeter" },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 5, "encoding": "uint16", "scale": 0.01, "poll-ms": 2000 } }
+    },
+    "cop": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "COP",
+      "$displayName": "Coefficient of performance",
+      "$description": "Heat out over all electricity in (compressor, fan, controls), as the unit reports it; 0 while the compressor is off. Above 8 only at its lowest speed in warm air (the data book gives 11.7 at A35/W35).",
+      "$minimum": 0, "$maximum": 12,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 6, "encoding": "uint16", "scale": 0.01, "poll-ms": 2000 } }
+    },
+    "operating-mode": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Operating mode",
+      "$description": "0 off, 1 standby (water warm enough), 2 heating, 3 defrost, 4 start delay (minimum off time, at most 6 starts an hour), 5 tripped (restarts by itself), 6 locked out.",
+      "$minimum": 0, "$maximum": 6,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 7, "encoding": "uint16", "poll-ms": 2000 } }
+    },
+    "alarm-code": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Alarm code",
+      "$description": "0 none, 11 high refrigerant pressure, 21 outdoor air below -20 °C, 31 water flow switch open, 90 three trips in an hour: locked out.",
+      "$minimum": 0, "$maximum": 99,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 8, "encoding": "uint16", "poll-ms": 2000 } }
+    },
+    "energy": {
+      "$base": "Real", "$value": 0, "$units": "kilowatt-hours",
+      "$displayName": "Heat pump electrical energy",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 9, "encoding": "uint32-abcd", "scale": 0.01, "poll-ms": 5000 } }
+    },
+    "heat-energy": {
+      "$base": "Real", "$value": 0, "$units": "kilowatt-hours",
+      "$displayName": "Heat delivered",
+      "$description": "Heat the unit has put into the loop (its own heat meter); with electrical energy, the average COP over any period.",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 11, "encoding": "uint32-abcd", "scale": 0.01, "poll-ms": 5000 } }
+    },
+    "run-hours": {
+      "$base": "Real", "$value": 0, "$units": "hours",
+      "$displayName": "Compressor run hours",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 13, "encoding": "uint32-abcd", "scale": 0.1, "poll-ms": 30000 } }
+    },
+    "starts": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Compressor starts",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 15, "encoding": "uint32-abcd", "poll-ms": 30000 } }
+    },
+    "max-supply-temp": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Hottest water the unit can make now",
+      "$description": "Operating envelope from the unit's data book: 75 °C down to -15 °C outside, 70 °C at -20 °C; a setpoint above it is held at this.",
+      "$minimum": 40, "$maximum": 80,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 17, "encoding": "int16", "scale": 0.1, "poll-ms": 30000 } }
+    },
+    "starts-last-hour": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Compressor starts in the last hour",
+      "$description": "The unit allows at most 6; more mean it is short-cycling against a load below its minimum speed.",
+      "$minimum": 0, "$maximum": 10,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "input-register", "address": 18, "encoding": "uint16", "poll-ms": 10000 } }
+    }
+  },
+
+  "hw-reset-1": {
+    "$base": "Collection",
+    "$displayName": "Hot-water reset",
+    "$description": "Hot-water supply temperature reset on the gateway (ctrld, mode trim-respond): ASHRAE Guideline 36 trim and respond on the heating requests of the loads (AHU-1's reheat coil), under the outdoor-air reset line as ceiling (50 °C at 0 °C outside, falling to 35 °C at 20 °C and above) and not below 30 °C. Every 2 minutes it lowers the water 0.5 K and, for each request, also raises it 1 K (at most 2 K), so one request nets +0.5 K and three +1.5 K. Written to hp-1/supply-temp-setpoint at priority 16, so any operator or BMS command overrides it; while overridden it holds, and it takes over again when the override is released. It runs only while the plant is enabled (hw-plant-1) and starts again from the ceiling each time the plant comes on, as Guideline 36 does with its Device.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcController", "type": "PROGRAMMABLE", "serves": "hp-1" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [7.6, 0.5, 1.0], "size": [0.4, 0.1, 0.3], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "controller",
+        "protocol": "control",
+        "connection": "hw-reset-1",
+        "mode": "trim-respond",
+        "measured": "hp-1/outdoor-air-temp",
+        "command": "hp-1/supply-temp-setpoint",
+        "priority": 16,
+        "x1": 0, "y1": 50, "x2": 20, "y2": 35,
+        "requests": ["reheat-1/hw-reset-requests"],
+        "device": "hw-plant-1/output",
+        "sp-min": 30, "trim": -0.5, "respond": 1.0, "respond-max": 2.0, "ignore": 0, "step-s": 120, "delay-s": 600,
+        "period-ms": 5000,
+        "deadband": 0.2
+      }
+    },
+    "enable": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Reset enable", "$writable": true,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "enable" } }
+    },
+    "setpoint": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Supply water target from the reset", "$writable": true,
+      "$description": "The loop writes the target it computes here (trim and respond under the outdoor-air line); a value written to it is ignored.",
+      "$minimum": 25, "$maximum": 65,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "setpoint" } }
+    },
+    "output": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Loop output (supply water setpoint)",
+      "$minimum": 0, "$maximum": 65,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "output" } }
+    },
+    "latency": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "µs",
+      "$displayName": "Loop start latency (worst of the last minute)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "latency" } }
+    }
+  },
+
+  "reheat-1": {
+    "$base": "Collection",
+    "$displayName": "AHU-1 reheat coil valve",
+    "$description": "Hot-water reheat coil in AHU-1, on the heating hot-water loop; its valve actuator and the heating hot-water reset requests the AHU controller makes from it (ASHRAE Guideline 36: 1 request while the valve is over 95 % open, 2 or 3 while the coil cannot deliver its load). BACnet/IP, the AHU's controller (device 1001).",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcActuator", "type": "ELECTRICACTUATOR", "serves": "ahu-1" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [4.3, 1.6, 1.2], "size": [0.15, 0.15, 0.2], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "valve-actuator",
+        "protocol": "bacnet-ip",
+        "device": 1001,
+        "connection": "ahu-1"
+      }
+    },
+    "valve": {
+      "$base": "Real", "$value": 0, "$units": "percent",
+      "$displayName": "Reheat valve position",
+      "$minimum": 0, "$maximum": 100,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-output,2", "poll-ms": 5000 } }
+    },
+    "hw-reset-requests": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Heating hot-water reset requests",
+      "$description": "0 to 3 requests for hotter water (Guideline 36), summed by hw-reset-1.",
+      "$minimum": 0, "$maximum": 3,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-input,3", "poll-ms": 5000 } }
+    },
+    "hw-plant-requests": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Heating hot-water plant requests",
+      "$description": "1 while the reheat valve is over 95 % open, until it closes below 10 % (Guideline 36); hw-plant-1 enables the heat pump on it.",
+      "$minimum": 0, "$maximum": 1,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "object": "analog-input,4", "poll-ms": 5000 } }
+    }
+  },
+
+  "hw-plant-1": {
+    "$base": "Collection",
+    "$displayName": "Hot-water plant enable",
+    "$description": "Enables the heat pump on the gateway (ctrld, mode plant-enable) per ASHRAE Guideline 36 (5.21.2): on when a load requests heat and it is below 23.9 °C (75 °F, HW-LOT) outside; off after 3 minutes without requests or above 24.4 °C (+1 °F); at least 15 minutes on and 15 off. A request does not override the lockout. The heat pump's pump (hw-pump-1) starts with the plant, and the heat pump is enabled only once both the pump's status and its flow switch prove flow; when the plant stops, the heat pump stops first and the pump runs on for 3 minutes (the heat pump's internal shutdown), after the sequence of LBNL's Modelica Buildings Library for a heat pump with a dedicated pump (Guideline 36-2024, adapted: one pump, no standby). Written to hp-1/run-command and hw-pump-1/run-command at priority 16, so an operator or BMS command overrides them.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcController", "type": "TWOPOSITION", "serves": "hp-1" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [7.6, 0.5, 1.4], "size": [0.4, 0.1, 0.3], "shape": "box" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "controller",
+        "protocol": "control",
+        "connection": "hw-plant-1",
+        "mode": "plant-enable",
+        "measured": "hp-1/outdoor-air-temp",
+        "command": "hp-1/run-command",
+        "priority": 16,
+        "requests": ["reheat-1/hw-plant-requests"],
+        "pump": "hw-pump-1/run-command", "proof": ["hw-pump-1/running", "hw-pump-1/flow-switch"], "overrun-s": 180,
+        "lockout": 23.9, "lockout-db": 0.56, "ignore": 0, "min-on-s": 900, "min-off-s": 900, "no-request-s": 180,
+        "period-ms": 5000
+      }
+    },
+    "enable": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Plant enable schedule", "$writable": true,
+      "$description": "The plant's enable schedule (Guideline 36: 24/7 by default); off stops the sequence and hands the run command back.",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "enable" } }
+    },
+    "setpoint": {
+      "$base": "Real", "$value": 0, "$units": "degrees-celsius",
+      "$displayName": "Outdoor-air lockout (HW-LOT)", "$writable": true,
+      "$description": "The loop shows its lockout temperature here; a value written to it is ignored (it is set in the point file).",
+      "$minimum": -10, "$maximum": 40,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "setpoint" } }
+    },
+    "output": {
+      "$base": "Real", "$value": 0, "$units": "no-units",
+      "$displayName": "Plant enabled (1) or disabled (0)",
+      "$minimum": 0, "$maximum": 1,
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "output" } }
+    },
+    "latency": {
+      "$base": "Real", "$value": 0, "$units": "no-units", "$unitsText": "µs",
+      "$displayName": "Loop start latency (worst of the last minute)",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "control": "latency" } }
+    }
+  },
+  "hw-pump-1": {
+    "$base": "Collection",
+    "$displayName": "Heating hot-water pump 1",
+    "$description": "Constant-speed pump dedicated to heat pump 1 (its primary pump), on the heating hot-water loop beside the unit, with a paddle flow switch on its discharge. Run command and status through a Modbus TCP I/O module (simulated), unit 4, on the same converter as the heat pump. The plant enable (hw-plant-1) starts it before the heat pump and enables the heat pump only while both its status and the flow switch prove flow.",
+    "$extensions": {
+      "io.github.helenkwok.ifc": { "$base": "Sequence", "entity": "IfcPump", "type": "CIRCULATOR", "in": "site" }, "io.github.helenkwok.place": { "$base": "Sequence", "at": [27.7, 38.5, 0], "size": [0.5, 0.5, 0.6], "shape": "cylinder" },
+      "io.github.helenkwok.equipment": {
+        "$base": "Sequence",
+        "kind": "pump",
+        "protocol": "modbus-tcp",
+        "device": 4,
+        "connection": "field-tcp"
+      }
+    },
+    "run-command": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Run command", "$writable": true,
+      "$description": "Written by the plant enable (hw-plant-1) at priority 16: on with the plant, off 3 minutes after the heat pump stops (its internal shutdown). An operator command at a higher priority overrides it.",
+      "$extensions": { "io.github.helenkwok.point": { "$base": "Sequence", "table": "coil", "address": 0, "poll-ms": 2000 } }
+    },
+    "running": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Running",
+      "$description": "The pump's status (its starter's auxiliary contact): one of the two proofs of flow the heat pump waits for.",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "proof-of": "hw-pump-1/run-command", "delay": 30, "priority": 2, "text": "The heat pump is held off without it. Check the starter is in auto and not tripped, and its supply"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 0, "poll-ms": 1000 } }
+    },
+    "flow-switch": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Flow proven",
+      "$description": "Paddle flow switch on the pump's discharge, closed while water flows: the second proof of flow, so a pump that runs but moves no water (closed valve, air lock, broken coupling) still holds the heat pump off.",
+      "$extensions": { "io.github.helenkwok.alarm": {"$base": "Sequence", "proof-of": "hw-pump-1/run-command", "delay": 30, "priority": 2, "states": ["no flow", "flow"], "text": "The heat pump is held off without flow. Check the loop's valves are open, the strainer, and for air"}, "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 2, "poll-ms": 1000 } }
+    },
+    "fault": {
+      "$base": "Boolean", "$value": false,
+      "$displayName": "Pump fault",
+      "$description": "The starter's overload has tripped; reset it at the starter.",
+      "$extensions": { "io.github.helenkwok.alarm": { "$base": "Sequence", "when": true, "priority": 2 },
+        "io.github.helenkwok.point": { "$base": "Sequence", "table": "discrete-input", "address": 1, "poll-ms": 1000 } }
+    }
+  }
+}

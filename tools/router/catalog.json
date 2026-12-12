@@ -1,0 +1,12 @@
+[
+ {"name": "read_point", "description": "Current value, units, quality and time stamp of one gateway point.", "parameters": {"point": "point path or name, e.g. pump-1/speed"}},
+ {"name": "equipment_status", "description": "Every current point of one piece of equipment, e.g. the pump, the air-handling unit or the UPS.", "parameters": {"equipment": "equipment name, e.g. ahu-1"}},
+ {"name": "command_source", "description": "Who is commanding a writable point: its priority array, the winning priority and the value each priority holds.", "parameters": {"point": "writable point path"}},
+ {"name": "active_alarms", "description": "Points that are not healthy now: communication failures, stale or out-of-range values, drive faults, water leaks, UPS on battery.", "parameters": {}},
+ {"name": "forecast", "description": "Forecasts the gateway makes for a point, hours ahead, with their mean error over the last day.", "parameters": {"target": "forecast target, e.g. grid/sa1-demand"}},
+ {"name": "setpoint_tracking", "description": "How far a controlled value is from its setpoint now: AHU-1 supply air temperature, flow-loop-1 flow.", "parameters": {"equipment": "ahu-1 or flow-loop-1"}},
+ {"name": "energy_breakdown", "description": "Where the plant's electricity and cooling go now: main meter split into pump, AHU fan and base load, pump energy per cubic metre, chilled-water power.", "parameters": {}},
+ {"name": "outdoor_conditions", "description": "Outdoor weather and air quality the gateway reads now: temperature, humidity, solar radiation, PM2.5, PM10, ozone, NO2, AQI.", "parameters": {}},
+ {"name": "grid_conditions", "description": "South Australian electricity market now: SA1 spot price and demand, and the gateway's demand forecast.", "parameters": {}},
+ {"name": "point_metadata", "description": "Where a point comes from: protocol, device, register or object, encoding, units, limits, writable, and its building-model element.", "parameters": {"point": "point path or name"}}
+]

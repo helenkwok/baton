@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant operator</title>
+  <style>
+    /* High-performance HMI after ANSI/ISA-101.01: flat grey, equipment drawn in greys, no decoration or animation.
+       Colour is kept for what needs the operator: alarms (red, amber, yellow, each with its own shape) and manual
+       commands (blue, always with the "OVR" tag: a software override; HAND is a switch on the panel). An override
+       past its review time also carries "OVERDUE", in the low-priority alarm colour, since it is then an alarm. */
+    :root {
+      --bg: #dedede; --panel: #e9e9e9; --well: #d2d2d2; --equip: #c4c4c4; --equip-line: #8a8a8a; --pipe: #9a9a9a;
+      --ink: #111111; --ink2: #3c3c3c; --muted: #646464; --line: #00000024; --value: #000000;
+      --norm: #f6f6f6; --ptr: #111111; --man: #1d4fa3; --man-bg: #d7e2f4; --bad: #7a7a7a;
+      --alm1: #d00000; --alm2: #e07800; --alm3: #e8c800;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #262626; --panel: #2f2f2f; --well: #3a3a3a; --equip: #474747; --equip-line: #7c7c7c; --pipe: #6e6e6e;
+        --ink: #e6e6e6; --ink2: #c4c4c4; --muted: #9a9a9a; --line: #ffffff22; --value: #ffffff;
+        --norm: #555555; --ptr: #f0f0f0; --man: #8db4f0; --man-bg: #24344f; --bad: #8a8a8a;
+        --alm1: #ff4a4a; --alm2: #ff9d2e; --alm3: #f2dc3a;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+    body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; }
+    /* persistent top bar: where am I, is the data live, what needs me */
+    .bar { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar-in { max-width: 1440px; margin: 0 auto; padding: 8px 20px 0; }
+    .row1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+    .site { font-weight: 650; font-size: 15px; }
+    .site small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .status { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; color: var(--ink2); font-size: 13px; }
+    .status b { color: var(--value); font-weight: 650; }
+    .stale { outline: 2px dashed var(--bad); outline-offset: 2px; }
+    nav { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; }
+    nav a { text-decoration: none; padding: 7px 14px 8px; color: var(--ink2); font-weight: 600; border-bottom: 3px solid transparent; }
+    nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); background: var(--bg); }
+    nav .sep { flex: 1; }
+    .count { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line);
+      font-size: 12px; text-align: center; border-radius: 3px; }
+    .count.man { background: var(--man-bg); border-color: var(--man); color: var(--man); }
+    .count.alm-on { background: var(--alm1); border-color: var(--alm1); color: #fff; }
+    main { max-width: 1440px; margin: 0 auto; padding: 10px 20px 12px; }
+    h1 { margin: 0 0 2px; font-size: 20px; font-weight: 650; }
+    .lede { margin: 0 0 8px; color: var(--muted); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; }
+    .panel h2 { margin: 0 0 8px; font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+    /* overview */
+    .sys { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 12px; align-items: start; }
+    .pt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center;
+      padding: 2px 0; border-top: 1px solid var(--line); min-height: 24px; }
+    .pt:first-of-type { border-top: 0; }
+    .pt .l { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pt .v { text-align: right; font-weight: 650; color: var(--value); white-space: nowrap; }
+    .pt .v small { font-weight: 400; color: var(--muted); }
+    .pt.bad .v { color: var(--bad); font-weight: 400; font-style: italic; }
+    .sys .foot { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+    .go { float: right; font-weight: 600; font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+    /* moving analog indicator: grey track, light normal band, pointer; setpoint as a blue tick */
+    .tag { display: inline-block; padding: 0 5px; border: 1.5px solid var(--man); color: var(--man); background: var(--man-bg);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; border-radius: 2px; vertical-align: 1px; }
+    .tag.due { border-color: var(--alm3); color: #000; background: var(--alm3); }
+    .tag.auto { border-color: var(--equip-line); color: var(--ink2); background: transparent; }
+    .state-txt { font-weight: 650; letter-spacing: 0.03em; }
+    /* heating hot water display */
+    #plant svg { width: 100%; height: auto; max-height: 220px; display: block; }
+    .eq { fill: var(--equip); stroke: var(--equip-line); stroke-width: 1.5; }
+    .eq2 { fill: var(--well); stroke: var(--equip-line); stroke-width: 1.5; }
+    .pipe { stroke: var(--pipe); stroke-width: 6; fill: none; }
+    .lbl { fill: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+    .val { fill: var(--value); font-size: 20px; font-weight: 650; }
+    .val2 { fill: var(--ink2); font-size: 13px; }
+    .vbox { fill: var(--panel); stroke: var(--equip-line); }
+    .meas { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    .meas .pt:nth-of-type(2) { border-top: 0; }
+    #state { border: 1px solid var(--line); border-left: 5px solid var(--equip-line); padding: 6px 10px; margin-bottom: 6px; background: var(--bg); }
+    #state.over { border-left-color: var(--man); }
+    #state .head { font-weight: 650; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+    #state .sub { color: var(--ink2); margin-top: 2px; }
+    .impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    .impact div { background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; }
+    .impact small { display: block; color: var(--muted); font-size: 12px; }
+    .impact b { font-size: 18px; color: var(--value); }
+    .big { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; }
+    .big b { font-size: 28px; font-weight: 700; color: var(--value); }
+    .big span { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+    #pa td:first-child { width: 48px; white-space: nowrap; color: var(--muted); text-align: right; }
+    tr.empty td { color: var(--muted); }
+    tr.empty td.v { visibility: hidden; }
+    tr.held td { font-weight: 600; }
+    tr.win td { background: var(--bg); }
+    tr.win td:first-child { box-shadow: inset 4px 0 0 var(--ink); color: var(--ink); }
+    td.v { white-space: nowrap; text-align: right; width: 72px; }
+    td.w small { color: var(--muted); font-weight: 400; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; }
+    .field { height: 34px; border: 1px solid var(--equip-line); background: var(--norm); padding: 0 8px; border-radius: 2px; }
+    #val { width: 84px; color: var(--man); font-weight: 650; }
+    .reason { flex: 1; min-width: 180px; }
+    .opname { height: 24px; width: 130px; font-size: 13px; }
+    .btn { height: 34px; padding: 0 14px; border: 1px solid var(--equip-line); background: var(--equip); cursor: pointer;
+      font-weight: 600; border-radius: 2px; }
+    .btn:hover:not(:disabled) { background: var(--well); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn.small { height: 28px; padding: 0 10px; font-size: 13px; }
+    #msg { color: var(--ink2); min-height: 18px; font-size: 13px; }
+    #chart { margin-top: 10px; padding-bottom: 8px; }
+    #chart svg { width: 100%; height: 96px; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+    table.list th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px; }
+    table.list td { padding: 7px 6px; }
+    .lease { font-weight: 650; }
+    .note { color: var(--ink2); margin: 0 0 10px; }
+    footer { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+    [hidden] { display: none !important; }
+    /* one screen: long lists scroll inside their panel, never the page */
+    .scroll { max-height: calc(100vh - 250px); overflow-y: auto; }
+    /* the alarm list and the shelf share one screen: each scrolls inside its own panel */
+    .scroll.al-list { max-height: calc(100vh - 470px); }
+    .scroll.sh-list { max-height: 130px; }
+    /* alarm symbols (ISA-101: colour plus shape plus the priority number); unacknowledged ones flash */
+    svg.alm { width: 18px; height: 18px; vertical-align: -4px; flex: none; }
+    svg.alm.unack { animation: almflash 1s steps(1) infinite; }
+    @keyframes almflash { 50% { opacity: 0.2; } }
+    @media (prefers-reduced-motion: reduce) { svg.alm.unack { animation: none; outline: 2px solid var(--ink); } }
+    #al-banner { display: inline-flex; gap: 6px; align-items: center; text-decoration: none; font-weight: 650;
+      padding: 2px 8px; border: 1px solid var(--line); background: var(--bg); max-width: 520px; overflow: hidden;
+      white-space: nowrap; text-overflow: ellipsis; }
+    .alm-state { font-weight: 650; letter-spacing: 0.03em; font-size: 12px; }
+    .alm-key svg { margin: 0 2px 0 8px; }
+  </style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <div class="row1">
+    <span class="site">Demo plant <small>QNX building gateway · operator workstation</small></span>
+    <span class="status">
+      <a id="al-banner" href="#alarms" hidden></a>
+      <span id="live" class="num">connecting</span>
+      <span class="num">Outside <b id="oat">–</b> °C</span>
+      <span class="num">Grid <b id="price">–</b> $/MWh</span>
+      <label class="num">Operator <input id="op-name" class="field opname" maxlength="40" placeholder="your name"
+        aria-label="Operator name (recorded with overrides and acknowledgements)"></label>
+      <span class="num" id="clock"></span>
+    </span>
+  </div>
+  <nav aria-label="Displays">
+    <a href="#overview" data-view="overview">Overview</a>
+    <a href="#alarms" data-view="alarms">Alarms <span class="count num" id="al-count">0</span></a>
+    <a href="#hhw" data-view="hhw">Heating hot water</a>
+    <a href="#overrides" data-view="overrides">Overrides <span class="count num" id="ov-count">0</span></a>
+    <a href="#events" data-view="events">Events</a>
+    <span class="sep"></span>
+    <a id="twin-link" href="./">3D twin</a>
+  </nav>
+</div></div>
+
+<main>
+  <!-- level 1: the whole plant on one display -->
+  <section id="v-overview" hidden>
+    <h1>Plant overview</h1>
+    <p class="lede">Every system the gateway reads. <span class="tag">OVR</span> marks a point held by an operator override.</p>
+    <div class="sys" id="sys"></div>
+  </section>
+
+  <!-- level 2: heating hot water -->
+  <section id="v-hhw" hidden>
+    <h1>Heating hot water · heat pump 1</h1>
+    <p class="lede">Air-to-water, 40 kW · Modbus TCP through the QNX gateway · plant enable with an outdoor-air lockout and supply water reset by trim and respond (ASHRAE Guideline 36)</p>
+    <div class="grid">
+      <section class="panel" id="plant">
+        <h2>Plant</h2>
+        <svg viewBox="0 22 760 232" role="img" aria-label="Heat pump hot-water loop">
+          <rect class="eq" x="20" y="40" width="240" height="180" rx="4"/>
+          <circle cx="88" cy="130" r="46" class="eq2"/>
+          <path d="M88 130 L88 90 M88 130 L128 130 M88 130 L88 170 M88 130 L48 130" stroke="var(--equip-line)" stroke-width="2"/>
+          <circle cx="88" cy="130" r="6" fill="var(--equip-line)"/>
+          <text class="lbl" x="150" y="74">STATE</text>
+          <text class="val state-txt" x="150" y="96" id="s-state">–</text>
+          <text class="val2" x="28" y="34" id="s-alarm"></text>
+          <text class="lbl" x="150" y="126">COMPRESSOR</text>
+          <text class="val num" x="150" y="148" id="s-speed">– %</text>
+          <text class="lbl" x="150" y="178">ELECTRIC</text>
+          <text class="val num" x="150" y="200" id="s-power">– kW</text>
+          <text class="val2" x="28" y="244">HP-1 · outdoor unit</text>
+          <path class="pipe" d="M260 86 H560"/>
+          <path class="pipe" d="M260 186 H560"/>
+          <path d="M520 80 l12 6 l-12 6 z M300 180 l-12 6 l12 6 z" fill="var(--pipe)"/>
+          <text class="lbl" x="282" y="70">SUPPLY</text>
+          <rect class="vbox" x="350" y="52" width="96" height="28"/>
+          <text class="val num" x="358" y="74" id="s-lwt">– °C</text>
+          <text class="lbl" x="282" y="220">RETURN</text>
+          <rect class="vbox" x="350" y="202" width="96" height="28"/>
+          <text class="val num" x="358" y="224" id="s-ewt">– °C</text>
+          <circle cx="500" cy="186" r="13" class="eq2"/>
+          <path d="M494 178 L494 194 L508 186 Z" fill="none" stroke="var(--equip-line)" stroke-width="2"/>
+          <text class="lbl" x="456" y="216">HW-PUMP-1</text>
+          <text class="val2 state-txt" x="456" y="238" id="s-pump">–</text>
+          <text class="val2 num" x="282" y="122" id="s-sp">setpoint –</text>
+          <text class="val2 num" x="282" y="146" id="s-heat">heat –</text>
+          <rect class="eq2" x="560" y="50" width="170" height="170" rx="4"/>
+          <text class="val2" x="574" y="78" font-weight="650">Heating loads</text>
+          <text class="lbl" x="574" y="106">AHU-1 REHEAT COIL</text>
+          <text class="lbl" x="574" y="128">OFFICES</text>
+          <text class="lbl" x="574" y="150">HOT-WATER PREHEAT</text>
+          <text class="val2 num" x="574" y="200" id="s-oat">outside –</text>
+        </svg>
+        <div class="meas" id="meas"></div>
+      </section>
+
+      <section class="panel" id="cmd">
+        <h2>Supply water setpoint · who is commanding it</h2>
+        <div id="state"><div class="head"><span id="state-tag"></span><span id="state-head">–</span></div>
+          <div class="sub" id="state-sub"></div><div class="impact" id="impact" hidden></div></div>
+        <div class="big"><b class="num" id="sp">–</b><span id="sp-from">°C</span></div>
+        <table><tbody id="pa"></tbody></table>
+        <div class="actions">
+          <input type="number" class="field num" id="val" min="25" max="65" step="0.5" value="60" aria-label="Override value (°C)">
+          <input type="text" id="reason" class="field reason" maxlength="160" placeholder="Reason (required)" aria-label="Reason">
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-over">Override at priority 8</button>
+          <button class="btn" id="btn-renew" title="Keep the override: the reason field is the justification">Keep (justify)</button>
+          <button class="btn" id="btn-rel">Release priority 8</button>
+        </div>
+        <div id="msg" role="status"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="chart">
+      <h2>Heat pump electricity, last hour</h2>
+      <svg id="ch" viewBox="0 0 1000 110" preserveAspectRatio="none" role="img" aria-label="Power trend"></svg>
+      <div class="legend"><span><i style="background:var(--ink)"></i>electric kW</span>
+        <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 10px)"></i>automatic, before the override</span>
+        <span><i style="background:var(--man-bg);height:10px;border:1px solid var(--man)"></i>override held (OVR)</span></div>
+    </section>
+    <footer>Overrides: BACnet writes at priority 8 to the gateway (device 2600); its own controls write at 16. Writers, times
+      and review times come from the gateway (bmsd, through askd).</footer>
+  </section>
+
+  <section id="v-alarms" hidden>
+    <h1>Alarms</h1>
+    <p class="note">Highest priority first. <span class="alm-key"></span> An alarm stays here until it has both cleared and
+      been acknowledged; a flashing symbol is not yet acknowledged. A nuisance alarm can be shelved for a set time with a
+      reason: it is still tracked, and comes back by itself when the time is up.</p>
+    <div class="panel">
+      <div class="actions" style="margin-top:0"><button class="btn" id="btn-ackall">Acknowledge all</button>
+        <input type="text" id="sh-reason" class="field reason" maxlength="160" placeholder="Reason, to shelve an alarm (e.g. work order)" aria-label="Reason for shelving">
+        <select id="sh-min" class="field" aria-label="Shelve for"><option value="60">1 h</option><option value="240">4 h</option><option value="720">12 h</option></select></div>
+      <div id="al-msg" role="status"></div>
+      <div class="scroll al-list"><table class="list"><thead><tr><th></th><th>Raised</th><th>Equipment</th><th>Alarm</th><th>Detail</th><th>State</th><th></th></tr></thead>
+        <tbody id="al"></tbody></table></div>
+    </div>
+    <h2>Shelved <span class="count num" id="sh-count">0</span></h2>
+    <div class="panel">
+      <div class="scroll sh-list"><table class="list"><thead><tr><th></th><th>Alarm</th><th>State</th><th>Shelved by</th><th>Reason</th><th>Returns</th><th></th></tr></thead>
+        <tbody id="sh"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="v-overrides" hidden>
+    <h1>Overrides</h1>
+    <p class="note">The override register: every manual command in the plant (priorities 1 to 8), with its reason and who
+      set it. Each override at priority 8 has a review time. When it passes, the gateway marks the override
+      <span class="tag due">OVERDUE</span> and an alarm stays until someone keeps it with a justification or releases it;
+      it is never dropped on its own (a pump may be held off for a reason). Only points marked safe to hand back are
+      released by the gateway itself.</p>
+    <div class="actions" style="margin-top:0">
+      <input type="text" id="ov-note" class="field reason" maxlength="160" placeholder="Justification, to keep an override (e.g. work order)" aria-label="Justification">
+    </div>
+    <div id="ov-msg" role="status"></div>
+    <div class="panel">
+      <div class="scroll"><table class="list"><thead><tr><th>Point</th><th>Value</th><th>Set by</th><th>Set</th>
+        <th>Review</th><th>Reason</th><th></th></tr></thead><tbody id="ov"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="v-events" hidden>
+    <h1>Events</h1>
+    <p class="note">The latest alarms raised, acknowledged and cleared, and overrides set, renewed and released, newest first; the full log is kept on the workstation.</p>
+    <div class="panel">
+      <div class="scroll"><table class="list"><thead><tr><th>Time</th><th>Event</th><th>Point</th><th>Value</th><th>By</th><th>Reason</th></tr></thead>
+        <tbody id="ev"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/operator.ts"></script>
+</body>
+</html>

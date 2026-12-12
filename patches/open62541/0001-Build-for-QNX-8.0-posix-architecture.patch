@@ -1,0 +1,102 @@
+From 90d762f14d71476ef6231b37ff2f2ca8688e6d99 Mon Sep 17 00:00:00 2001
+From: Helen Kwok <107752876+helenkwok@users.noreply.github.com>
+Date: Sun, 8 Nov 2026 18:30:52 +0800
+Subject: [PATCH] Build for QNX 8.0 (posix architecture)
+
+- arch/posix/eventloop_posix.h: on QNX, include <sys/queue.h>
+  explicitly. QNX 8.0 network headers no longer pull it in, so
+  LIST_ENTRY and the other list macros were undefined.
+- CMakeLists.txt: on QNX, do not link pthread or rt (both are part of
+  libc) and link libsocket.
+- examples/CMakeLists.txt: the same for the two realtime PubSub
+  examples, which link rt.
+- server_pubsub_subscribe_rt_state_machine.c: include <netinet/in.h>
+  and <arpa/inet.h> for htonl, INADDR_ANY, IPPROTO_* and sockaddr_in6.
+
+Cross-compiled with QNX SDP 8.0 for aarch64le: library and all 49
+examples, no warnings. On a Raspberry Pi 4 with QNX 8.0,
+tutorial_server_firststeps answers tutorial_client_firststeps, and
+python asyncua 2.1.0 on Linux reads the server status and browses it.
+---
+ CMakeLists.txt                                           | 9 +++++++--
+ arch/posix/eventloop_posix.h                             | 2 ++
+ examples/CMakeLists.txt                                  | 8 ++++++--
+ .../server_pubsub_subscribe_rt_state_machine.c           | 2 ++
+ 4 files changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d635a02..8b95e95 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -515,14 +515,19 @@ set(pkgcfg_requiresprivate "")
+ if("${UA_ARCHITECTURE}" STREQUAL "posix")
+     list(APPEND open62541_LIBRARIES "m")
+     list(APPEND pkgcfg_libsprivate "-lm")
+-    if(UA_MULTITHREADING GREATER_EQUAL 100 OR UA_BUILD_UNIT_TESTS AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED)
++    if(UA_MULTITHREADING GREATER_EQUAL 100 OR UA_BUILD_UNIT_TESTS AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED AND NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+         list(APPEND open62541_PUBLIC_LIBRARIES "pthread")
+         list(APPEND pkgcfg_libsprivate "-lpthread")
+     endif()
+-    if(NOT APPLE AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD") AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED)
++    if(NOT APPLE AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD") AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED AND NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+         list(APPEND open62541_LIBRARIES "rt")
+         list(APPEND pkgcfg_libsprivate "-lrt")
+     endif()
++    if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++        # QNX: pthread and rt functions are in libc; sockets are in libsocket
++        list(APPEND open62541_LIBRARIES "socket")
++        list(APPEND pkgcfg_libsprivate "-lsocket")
++    endif()
+ elseif("${UA_ARCHITECTURE}" STREQUAL "win32")
+     list(APPEND open62541_LIBRARIES "ws2_32")
+     list(APPEND open62541_LIBRARIES "iphlpapi")
+diff --git a/arch/posix/eventloop_posix.h b/arch/posix/eventloop_posix.h
+index 2a2c6ea..14cc469 100644
+--- a/arch/posix/eventloop_posix.h
++++ b/arch/posix/eventloop_posix.h
+@@ -20,6 +20,8 @@
+ 
+ #if !defined(__QNX__)
+ # include "../deps/open62541_queue.h"
++#else
++# include <sys/queue.h> /* QNX 8.0: not included by the network headers */
+ #endif
+ 
+ #if defined(UA_ARCHITECTURE_POSIX) && !defined(UA_ARCHITECTURE_LWIP) || defined(UA_ARCHITECTURE_WIN32)
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index b821261..1d467b3 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -184,10 +184,14 @@ if(UA_ENABLE_PUBSUB)
+     if(UA_ARCHITECTURE_POSIX AND NOT APPLE)
+         add_example(server_pubsub_publish_rt_state_machine
+                     pubsub_realtime/server_pubsub_publish_rt_state_machine.c)
+-        target_link_libraries(server_pubsub_publish_rt_state_machine "rt")
++        if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX") # QNX: rt functions are in libc
++            target_link_libraries(server_pubsub_publish_rt_state_machine "rt")
++        endif()
+         add_example(server_pubsub_subscribe_rt_state_machine
+                     pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c)
+-        target_link_libraries(server_pubsub_subscribe_rt_state_machine "rt")
++        if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
++            target_link_libraries(server_pubsub_subscribe_rt_state_machine "rt")
++        endif()
+     endif()
+ 
+     if(UA_ENABLE_ENCRYPTION_MBEDTLS)
+diff --git a/examples/pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c b/examples/pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c
+index 0fb4243..e2258bf 100644
+--- a/examples/pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c
++++ b/examples/pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c
+@@ -15,6 +15,8 @@
+ 
+ #include <sys/types.h>
+ #include <sys/socket.h>
++#include <netinet/in.h>
++#include <arpa/inet.h>
+ #include <netdb.h>
+ #include <poll.h>
+ #include <unistd.h>
+-- 
+2.53.0
+

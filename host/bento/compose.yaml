@@ -1,0 +1,82 @@
+# Host-side pipelines for the QNX building gateway: Bento (MQTT -> history, GeoJSON for maps; outside feeds -> MQTT
+# -> gateway points) and QuestDB (history).
+# Run setup.sh once; it writes .env (random passwords, mode 600, never printed) and creates the table.
+# Ports on the host: 9000 QuestDB web console and REST (basic auth), 8812 QuestDB Postgres protocol,
+# 8093 twin and 8094 GeoJSON (both read-only).
+# SPDX-License-Identifier: Apache-2.0
+name: qnxhack-bento
+
+services:
+  questdb:
+    image: questdb/questdb:10.1.0
+    restart: unless-stopped
+    environment:
+      QDB_HTTP_USER: ${QDB_HTTP_USER:?run setup.sh}
+      QDB_HTTP_PASSWORD: ${QDB_HTTP_PASSWORD:?run setup.sh}
+      QDB_PG_USER: ${QDB_PG_USER:?run setup.sh}
+      QDB_PG_PASSWORD: ${QDB_PG_PASSWORD:?run setup.sh}
+      QDB_PG_READONLY_USER_ENABLED: "true"
+      QDB_PG_READONLY_USER: ${QDB_RO_USER:?run setup.sh}
+      QDB_PG_READONLY_PASSWORD: ${QDB_RO_PASSWORD:?run setup.sh}
+      QDB_TELEMETRY_ENABLED: "false"
+    ports:
+      - "9000:9000"
+      - "8812:8812"
+    volumes:
+      - questdb-data:/var/lib/questdb
+    mem_limit: 2g
+
+  bento:
+    image: ghcr.io/warpstreamlabs/bento:1.22.0
+    restart: unless-stopped
+    depends_on: [ questdb ]
+    command: [ "streams", "/config/streams/history.yaml", "/config/streams/map.yaml" ]
+    environment:
+      MQTT_HOST: ${MQTT_HOST:?run setup.sh}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}     # copied from the gateway (setup.sh says how)
+      QDB_HTTP_USER: ${QDB_HTTP_USER}
+      QDB_HTTP_PASSWORD: ${QDB_HTTP_PASSWORD}
+      QDB_RO_USER: ${QDB_RO_USER}
+      QDB_RO_PASSWORD: ${QDB_RO_PASSWORD}
+    ports:
+      - "8094:8094"
+    volumes:
+      - ./streams:/config/streams:ro
+      - ./map-points.json:/config/map-points.json:ro
+      - ./layers:/layers:ro
+    mem_limit: 256m
+
+  # outside data fed to the gateway as points (AEMO NEM SA1, Open-Meteo air quality): its own container, so the
+  # only pipelines that reach the internet can be stopped without touching history and map
+  feeds:
+    image: ghcr.io/warpstreamlabs/bento:1.22.0
+    restart: unless-stopped
+    command: [ "streams", "/config/streams/feed-aemo.yaml", "/config/streams/feed-air-quality.yaml" ]
+    environment:
+      MQTT_HOST: ${MQTT_HOST:?run setup.sh}
+      FEEDS_MQTT_PASSWORD: ${FEEDS_MQTT_PASSWORD:-}   # copied from the gateway (setup.sh says how)
+    volumes:
+      - ./streams:/config/streams:ro
+      - ./map-points.json:/config/map-points.json:ro
+    mem_limit: 128m
+
+  # twin updater: the plant's building model (pointgen's IFC 4.3 and IFCX in ./twin) with the latest state of every
+  # point from the history store, read-only; its own container, so it can be added or stopped without touching
+  # history and map
+  twin:
+    image: ghcr.io/warpstreamlabs/bento:1.22.0
+    restart: unless-stopped
+    depends_on: [ questdb ]
+    command: [ "streams", "/config/streams/twin.yaml" ]
+    environment:
+      QDB_RO_USER: ${QDB_RO_USER}
+      QDB_RO_PASSWORD: ${QDB_RO_PASSWORD}
+    ports:
+      - "8093:8093"
+    volumes:
+      - ./streams:/config/streams:ro
+      - ./twin:/twin:ro
+    mem_limit: 256m   # a day of history samples per request (streams/twin.yaml)
+
+volumes:
+  questdb-data:

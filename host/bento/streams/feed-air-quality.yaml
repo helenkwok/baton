@@ -1,0 +1,56 @@
+# Outside feed: outdoor air quality at the site from the Open-Meteo Air Quality API, published to the gateway's
+# feed topics ext/<site>/air-quality/... as {"value":..,"time":"YYYY-MM-DDTHH:MM:SSZ"} (retained), where the
+# gateway's mqttd turns them into the air-quality points. The values are modelled, not measured: CAMS global,
+# about 45 km grid, hourly. Asked every 15 minutes; the gateway ignores a value it already has.
+# Air quality data by Open-Meteo.com (CC BY 4.0) from the Copernicus Atmosphere Monitoring Service; the free API is
+# for non-commercial use. The site position is the "location" of the site file (map-points.json).
+# SPDX-License-Identifier: Apache-2.0
+input:
+  generate:
+    interval: 15m
+    mapping: root = ""
+
+pipeline:
+  processors:
+    - mapping: |
+        let loc = file("/config/map-points.json").parse_json().site.location
+        root = if $loc == null { throw("no site location in map-points.json") } else { "" }
+        meta url = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%v&longitude=%v&timezone=GMT&current=pm2_5,pm10,ozone,nitrogen_dioxide,european_aqi".format($loc.latitude, $loc.longitude)
+    - http:
+        url: ${! meta("url") }
+        verb: GET
+        timeout: 30s
+    - label: parse_air_quality
+      mapping: |
+        # current.time is GMT without seconds or zone ("2026-11-10T08:00") because of timezone=GMT
+        let time = this.current.time.ts_strptime("%Y-%m-%dT%H:%M").ts_format("2006-01-02T15:04:05Z", "UTC")
+        let site = file("/config/map-points.json").parse_json().site.name
+        let current = this.current
+        let names = {"pm2_5": "pm2-5", "pm10": "pm10", "ozone": "ozone", "nitrogen_dioxide": "nitrogen-dioxide",
+                     "european_aqi": "european-aqi"}
+        root = $names.keys().sort().map_each(k -> {
+          "topic": "ext/%s/air-quality/%s".format($site, $names.get(k)),
+          "value": $current.get(k),
+          "time": $time,
+        })
+    - unarchive:
+        format: json_array
+    - label: to_feed_message
+      mapping: |
+        meta topic = this.topic
+        root = {"value": this.value, "time": this.time}
+    - catch:
+        - log:
+            level: WARN
+            message: "air quality feed: ${! error() }"
+        - mapping: root = deleted()
+
+output:
+  mqtt:
+    urls: [ "tcp://${MQTT_HOST}:1883" ]
+    client_id: qnxhack-feed-air-quality
+    user: feeds
+    password: ${FEEDS_MQTT_PASSWORD}
+    topic: ${! meta("topic") }
+    qos: 1
+    retained: true

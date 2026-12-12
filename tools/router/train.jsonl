@@ -1,0 +1,300 @@
+{"q": "what is the supply air temperature", "tool": "read_point"}
+{"q": "read the flow rate", "tool": "read_point"}
+{"q": "current tank level", "tool": "read_point"}
+{"q": "what does the main meter say for active power", "tool": "read_point"}
+{"q": "pump speed now", "tool": "read_point"}
+{"q": "value of the chilled water supply temperature", "tool": "read_point"}
+{"q": "what's the line voltage", "tool": "read_point"}
+{"q": "tell me the return air temp", "tool": "read_point"}
+{"q": "is the office light on", "tool": "read_point"}
+{"q": "how full is the storage tank", "tool": "read_point"}
+{"q": "motor current on pump 1", "tool": "read_point"}
+{"q": "what's the battery voltage on the leak sensor", "tool": "read_point"}
+{"q": "ups battery charge percent", "tool": "read_point"}
+{"q": "how long can the ups run on battery", "tool": "read_point"}
+{"q": "cooling valve position please", "tool": "read_point"}
+{"q": "what reading do we have for totalised volume", "tool": "read_point"}
+{"q": "is anyone in the plant room office", "tool": "read_point"}
+{"q": "where is the blind sitting", "tool": "read_point"}
+{"q": "what's the water temperature in the tank", "tool": "read_point"}
+{"q": "chilled water flow right now", "tool": "read_point"}
+{"q": "the drive's running feedback, is it on", "tool": "read_point"}
+{"q": "what number is the speed command at", "tool": "read_point"}
+{"q": "latest value of the setpoint", "tool": "read_point"}
+{"q": "basement temperature reading", "tool": "read_point"}
+{"q": "ups input voltage", "tool": "read_point"}
+{"q": "single value: pump power", "tool": "read_point"}
+{"q": "show the reading for return temperature on the chilled water meter", "tool": "read_point"}
+{"q": "what's the ups output load", "tool": "read_point"}
+{"q": "energy import total from the electricity meter", "tool": "read_point"}
+{"q": "give me just the cooling energy counter", "tool": "read_point"}
+{"q": "status of pump 1", "tool": "equipment_status"}
+{"q": "show all values for ahu-1", "tool": "equipment_status"}
+{"q": "everything about the ups", "tool": "equipment_status"}
+{"q": "what is the chilled water meter reporting", "tool": "equipment_status"}
+{"q": "overview of the tank", "tool": "equipment_status"}
+{"q": "all readings from the office", "tool": "equipment_status"}
+{"q": "how is the flow meter", "tool": "equipment_status"}
+{"q": "give me the main meter's numbers", "tool": "equipment_status"}
+{"q": "summary of the air handling unit", "tool": "equipment_status"}
+{"q": "list the points of the basement leak sensor", "tool": "equipment_status"}
+{"q": "what does the flow loop show", "tool": "equipment_status"}
+{"q": "pump 1 details", "tool": "equipment_status"}
+{"q": "how is the controls ups looking", "tool": "equipment_status"}
+{"q": "everything from the lora node on the tank", "tool": "equipment_status"}
+{"q": "state of the plant room office devices", "tool": "equipment_status"}
+{"q": "report on the variable speed drive", "tool": "equipment_status"}
+{"q": "what are all the ahu values", "tool": "equipment_status"}
+{"q": "chw meter overview", "tool": "equipment_status"}
+{"q": "give me the whole set of tank readings", "tool": "equipment_status"}
+{"q": "show me the electricity meter", "tool": "equipment_status"}
+{"q": "pull up the ups page", "tool": "equipment_status"}
+{"q": "what's the leak sensor saying", "tool": "equipment_status"}
+{"q": "the knx devices in the office, all of them", "tool": "equipment_status"}
+{"q": "how is the discharge flow meter doing", "tool": "equipment_status"}
+{"q": "condition of the supply pump", "tool": "equipment_status"}
+{"q": "all the m-bus meter values", "tool": "equipment_status"}
+{"q": "air handler readings please", "tool": "equipment_status"}
+{"q": "the snmp ups, show its data", "tool": "equipment_status"}
+{"q": "what is happening at the remote tank", "tool": "equipment_status"}
+{"q": "rundown of the main electricity meter", "tool": "equipment_status"}
+{"q": "who is commanding the pump speed", "tool": "command_source"}
+{"q": "priority array for the fan command", "tool": "command_source"}
+{"q": "which priority is winning on the setpoint", "tool": "command_source"}
+{"q": "who wrote the run command", "tool": "command_source"}
+{"q": "is there a manual override on the speed", "tool": "command_source"}
+{"q": "why won't the fan start", "tool": "command_source"}
+{"q": "what is holding the blind closed", "tool": "command_source"}
+{"q": "show the command slots for the office light", "tool": "command_source"}
+{"q": "is home assistant or bacnet driving the setpoint", "tool": "command_source"}
+{"q": "what's in priority 8 on the run command", "tool": "command_source"}
+{"q": "who overrode the pump", "tool": "command_source"}
+{"q": "which writer has control of the speed command", "tool": "command_source"}
+{"q": "is the control loop in charge of the pump or an operator", "tool": "command_source"}
+{"q": "relinquish check: which priorities are set on the fan", "tool": "command_source"}
+{"q": "what value does each priority hold for the setpoint", "tool": "command_source"}
+{"q": "is the mqtt command at priority 10 still active", "tool": "command_source"}
+{"q": "why is the supply air setpoint 17.5", "tool": "command_source"}
+{"q": "where did this speed value come from", "tool": "command_source"}
+{"q": "is the ups low battery warning time set by someone", "tool": "command_source"}
+{"q": "who turned the light on", "tool": "command_source"}
+{"q": "the pump runs at a fixed speed, is it overridden", "tool": "command_source"}
+{"q": "what's the effective command and its source on the blind", "tool": "command_source"}
+{"q": "has an operator taken manual control of anything on the pump", "tool": "command_source"}
+{"q": "who stopped the air handler", "tool": "command_source"}
+{"q": "explain the command on the flow setpoint", "tool": "command_source"}
+{"q": "which source owns the fan right now", "tool": "command_source"}
+{"q": "why does the speed command not follow the loop", "tool": "command_source"}
+{"q": "show me the write priorities", "tool": "command_source"}
+{"q": "priority 9 or 10, which one is driving the setpoint", "tool": "command_source"}
+{"q": "is a manual value blocking the automatic control", "tool": "command_source"}
+{"q": "any alarms", "tool": "active_alarms"}
+{"q": "what's faulty", "tool": "active_alarms"}
+{"q": "is everything ok", "tool": "active_alarms"}
+{"q": "show communication failures", "tool": "active_alarms"}
+{"q": "which points are stale", "tool": "active_alarms"}
+{"q": "is the ups on battery", "tool": "active_alarms"}
+{"q": "do we have a leak", "tool": "active_alarms"}
+{"q": "is the drive tripped", "tool": "active_alarms"}
+{"q": "any values out of range", "tool": "active_alarms"}
+{"q": "problems on the plant", "tool": "active_alarms"}
+{"q": "is any device offline", "tool": "active_alarms"}
+{"q": "list bad quality points", "tool": "active_alarms"}
+{"q": "has the mains failed", "tool": "active_alarms"}
+{"q": "is there anything I should worry about", "tool": "active_alarms"}
+{"q": "status check for faults", "tool": "active_alarms"}
+{"q": "are all the sensors reporting", "tool": "active_alarms"}
+{"q": "what's broken", "tool": "active_alarms"}
+{"q": "any issues with the field devices", "tool": "active_alarms"}
+{"q": "is the battery low anywhere", "tool": "active_alarms"}
+{"q": "lost contact with something?", "tool": "active_alarms"}
+{"q": "give me the alarm list", "tool": "active_alarms"}
+{"q": "is anything not ok", "tool": "active_alarms"}
+{"q": "morning check, all good?", "tool": "active_alarms"}
+{"q": "did anything fail overnight", "tool": "active_alarms"}
+{"q": "is the modbus link up", "tool": "active_alarms"}
+{"q": "warnings on site", "tool": "active_alarms"}
+{"q": "show me what's in fault", "tool": "active_alarms"}
+{"q": "any points with comm failure or invalid data", "tool": "active_alarms"}
+{"q": "is the radio node still sending", "tool": "active_alarms"}
+{"q": "anything abnormal at the plant", "tool": "active_alarms"}
+{"q": "forecast for return air", "tool": "forecast"}
+{"q": "what will demand be in an hour", "tool": "forecast"}
+{"q": "predict the ahu return temperature in 6 hours", "tool": "forecast"}
+{"q": "sa1 demand forecast", "tool": "forecast"}
+{"q": "how accurate are the forecasts", "tool": "forecast"}
+{"q": "what is the forecast error", "tool": "forecast"}
+{"q": "expected return air later", "tool": "forecast"}
+{"q": "will grid demand go up", "tool": "forecast"}
+{"q": "next hours prediction for the building load", "tool": "forecast"}
+{"q": "how good is the model at predicting demand", "tool": "forecast"}
+{"q": "tonight's expected demand", "tool": "forecast"}
+{"q": "what does the gateway predict for the air handler", "tool": "forecast"}
+{"q": "forecasted temperatures for the return air", "tool": "forecast"}
+{"q": "projection of state electricity demand", "tool": "forecast"}
+{"q": "mean absolute error of the 1 hour forecast", "tool": "forecast"}
+{"q": "where is demand heading", "tool": "forecast"}
+{"q": "is return air expected to rise", "tool": "forecast"}
+{"q": "upcoming demand peak", "tool": "forecast"}
+{"q": "what's predicted in 3 hours", "tool": "forecast"}
+{"q": "does the forecast trust itself, error last 24 hours", "tool": "forecast"}
+{"q": "ridge regression output", "tool": "forecast"}
+{"q": "what will it be like later for the ahu", "tool": "forecast"}
+{"q": "future demand in south australia", "tool": "forecast"}
+{"q": "predicted values please", "tool": "forecast"}
+{"q": "how wrong was the forecast", "tool": "forecast"}
+{"q": "outlook for the next few hours", "tool": "forecast"}
+{"q": "when will demand peak today", "tool": "forecast"}
+{"q": "is the weather-based prediction working", "tool": "forecast"}
+{"q": "the 6 hour return air forecast", "tool": "forecast"}
+{"q": "forecast accuracy for sa1", "tool": "forecast"}
+{"q": "is supply air on setpoint", "tool": "setpoint_tracking"}
+{"q": "how far is flow from the loop setpoint", "tool": "setpoint_tracking"}
+{"q": "control error on the ahu", "tool": "setpoint_tracking"}
+{"q": "is the loop tracking", "tool": "setpoint_tracking"}
+{"q": "deviation from setpoint", "tool": "setpoint_tracking"}
+{"q": "is the air handler meeting setpoint", "tool": "setpoint_tracking"}
+{"q": "flow vs target", "tool": "setpoint_tracking"}
+{"q": "is the supply temperature under control", "tool": "setpoint_tracking"}
+{"q": "how well is the flow controller doing", "tool": "setpoint_tracking"}
+{"q": "is the valve saturated and the temp still high", "tool": "setpoint_tracking"}
+{"q": "actual against setpoint for supply air", "tool": "setpoint_tracking"}
+{"q": "is the pump flow loop stable", "tool": "setpoint_tracking"}
+{"q": "how much error does the pi controller have", "tool": "setpoint_tracking"}
+{"q": "is cooling enough to reach the target", "tool": "setpoint_tracking"}
+{"q": "offset between setpoint and measured flow", "tool": "setpoint_tracking"}
+{"q": "is the loop output maxed out", "tool": "setpoint_tracking"}
+{"q": "supply air too warm compared to setpoint?", "tool": "setpoint_tracking"}
+{"q": "is the flow on target", "tool": "setpoint_tracking"}
+{"q": "how is control performance", "tool": "setpoint_tracking"}
+{"q": "is the temperature controlled properly", "tool": "setpoint_tracking"}
+{"q": "is the flow loop oscillating", "tool": "setpoint_tracking"}
+{"q": "the ahu can't reach setpoint, how far off", "tool": "setpoint_tracking"}
+{"q": "measured minus setpoint for flow", "tool": "setpoint_tracking"}
+{"q": "is the controller at its limit", "tool": "setpoint_tracking"}
+{"q": "is regulation ok on the pump loop", "tool": "setpoint_tracking"}
+{"q": "is supply air drifting from the setpoint", "tool": "setpoint_tracking"}
+{"q": "is the loop enabled and holding flow", "tool": "setpoint_tracking"}
+{"q": "how close is the flow to 150", "tool": "setpoint_tracking"}
+{"q": "tracking error", "tool": "setpoint_tracking"}
+{"q": "is the cooling valve keeping the temperature at setpoint", "tool": "setpoint_tracking"}
+{"q": "where does the power go", "tool": "energy_breakdown"}
+{"q": "energy use breakdown", "tool": "energy_breakdown"}
+{"q": "why is consumption high", "tool": "energy_breakdown"}
+{"q": "pump energy per m3", "tool": "energy_breakdown"}
+{"q": "how much does the pump use compared with the base load", "tool": "energy_breakdown"}
+{"q": "specific energy of pumping", "tool": "energy_breakdown"}
+{"q": "cooling power from the chilled water", "tool": "energy_breakdown"}
+{"q": "what uses the most electricity", "tool": "energy_breakdown"}
+{"q": "power split by equipment", "tool": "energy_breakdown"}
+{"q": "is the plant using more energy than normal", "tool": "energy_breakdown"}
+{"q": "kw per load", "tool": "energy_breakdown"}
+{"q": "fan power share", "tool": "energy_breakdown"}
+{"q": "why is ahu-1 using more energy", "tool": "energy_breakdown"}
+{"q": "energy efficiency of the pump station", "tool": "energy_breakdown"}
+{"q": "how much is base load", "tool": "energy_breakdown"}
+{"q": "cooling load in kw", "tool": "energy_breakdown"}
+{"q": "electricity consumers on site", "tool": "energy_breakdown"}
+{"q": "kwh per cubic metre pumped", "tool": "energy_breakdown"}
+{"q": "is the pump wasting energy", "tool": "energy_breakdown"}
+{"q": "explain the meter power", "tool": "energy_breakdown"}
+{"q": "how much energy is going into cooling", "tool": "energy_breakdown"}
+{"q": "what makes up the 13 kw", "tool": "energy_breakdown"}
+{"q": "power consumption by component", "tool": "energy_breakdown"}
+{"q": "where can we save energy", "tool": "energy_breakdown"}
+{"q": "why did power go up", "tool": "energy_breakdown"}
+{"q": "pump vs fan vs other loads", "tool": "energy_breakdown"}
+{"q": "chiller energy for the ahu coil", "tool": "energy_breakdown"}
+{"q": "energy intensity of water pumping", "tool": "energy_breakdown"}
+{"q": "how is the electricity divided", "tool": "energy_breakdown"}
+{"q": "total power and what it is made of", "tool": "energy_breakdown"}
+{"q": "outdoor temperature", "tool": "outdoor_conditions"}
+{"q": "weather now", "tool": "outdoor_conditions"}
+{"q": "air quality outside", "tool": "outdoor_conditions"}
+{"q": "pm2.5 level", "tool": "outdoor_conditions"}
+{"q": "is it sunny", "tool": "outdoor_conditions"}
+{"q": "solar radiation reading", "tool": "outdoor_conditions"}
+{"q": "outside humidity", "tool": "outdoor_conditions"}
+{"q": "aqi today", "tool": "outdoor_conditions"}
+{"q": "is the outdoor air clean enough for free cooling", "tool": "outdoor_conditions"}
+{"q": "how cold is it outside", "tool": "outdoor_conditions"}
+{"q": "nitrogen dioxide outdoors", "tool": "outdoor_conditions"}
+{"q": "ozone level", "tool": "outdoor_conditions"}
+{"q": "pm10 outside", "tool": "outdoor_conditions"}
+{"q": "what's the weather doing", "tool": "outdoor_conditions"}
+{"q": "conditions outdoors for ventilation", "tool": "outdoor_conditions"}
+{"q": "is there bushfire smoke in the air", "tool": "outdoor_conditions"}
+{"q": "ambient temperature", "tool": "outdoor_conditions"}
+{"q": "is it a hot day", "tool": "outdoor_conditions"}
+{"q": "european air quality index", "tool": "outdoor_conditions"}
+{"q": "should we open the windows, how's the air", "tool": "outdoor_conditions"}
+{"q": "shortwave radiation on the roof", "tool": "outdoor_conditions"}
+{"q": "pollution outside", "tool": "outdoor_conditions"}
+{"q": "is it raining or clear, sun level", "tool": "outdoor_conditions"}
+{"q": "outdoor relative humidity percent", "tool": "outdoor_conditions"}
+{"q": "how dirty is the outside air", "tool": "outdoor_conditions"}
+{"q": "is the air safe outdoors", "tool": "outdoor_conditions"}
+{"q": "temperature in adelaide", "tool": "outdoor_conditions"}
+{"q": "dust levels outdoors", "tool": "outdoor_conditions"}
+{"q": "outdoor conditions summary", "tool": "outdoor_conditions"}
+{"q": "how bright is it", "tool": "outdoor_conditions"}
+{"q": "electricity price", "tool": "grid_conditions"}
+{"q": "sa1 spot price", "tool": "grid_conditions"}
+{"q": "aemo price now", "tool": "grid_conditions"}
+{"q": "grid demand", "tool": "grid_conditions"}
+{"q": "is energy cheap now", "tool": "grid_conditions"}
+{"q": "wholesale price in south australia", "tool": "grid_conditions"}
+{"q": "should we run loads now or wait for cheaper power", "tool": "grid_conditions"}
+{"q": "negative prices?", "tool": "grid_conditions"}
+{"q": "nem price for sa", "tool": "grid_conditions"}
+{"q": "is the grid under pressure", "tool": "grid_conditions"}
+{"q": "market conditions", "tool": "grid_conditions"}
+{"q": "cost of power this interval", "tool": "grid_conditions"}
+{"q": "demand response opportunity", "tool": "grid_conditions"}
+{"q": "is it peak price time", "tool": "grid_conditions"}
+{"q": "dollars per megawatt hour now", "tool": "grid_conditions"}
+{"q": "state demand right now", "tool": "grid_conditions"}
+{"q": "best time to fill the tank given prices", "tool": "grid_conditions"}
+{"q": "is electricity expensive", "tool": "grid_conditions"}
+{"q": "price spike?", "tool": "grid_conditions"}
+{"q": "what is aemo reporting", "tool": "grid_conditions"}
+{"q": "how much is the grid using", "tool": "grid_conditions"}
+{"q": "power market south australia", "tool": "grid_conditions"}
+{"q": "should we shed load", "tool": "grid_conditions"}
+{"q": "is solar pushing the price down", "tool": "grid_conditions"}
+{"q": "regional reference price", "tool": "grid_conditions"}
+{"q": "energy market status", "tool": "grid_conditions"}
+{"q": "is it cheap to pump now", "tool": "grid_conditions"}
+{"q": "the price of electricity in sa1 at the moment", "tool": "grid_conditions"}
+{"q": "how loaded is the network", "tool": "grid_conditions"}
+{"q": "grid price and demand please", "tool": "grid_conditions"}
+{"q": "what register is pump speed", "tool": "point_metadata"}
+{"q": "which bacnet object is supply air", "tool": "point_metadata"}
+{"q": "where does the tank level come from", "tool": "point_metadata"}
+{"q": "is the setpoint writable", "tool": "point_metadata"}
+{"q": "what are the limits of the flow setpoint", "tool": "point_metadata"}
+{"q": "protocol for the chilled water meter", "tool": "point_metadata"}
+{"q": "oid of the ups battery charge", "tool": "point_metadata"}
+{"q": "knx group address for the light", "tool": "point_metadata"}
+{"q": "units of the discharge pressure", "tool": "point_metadata"}
+{"q": "how is the flow encoded", "tool": "point_metadata"}
+{"q": "which m-bus record is cooling energy", "tool": "point_metadata"}
+{"q": "where is the pump power read from", "tool": "point_metadata"}
+{"q": "what scale does the speed register use", "tool": "point_metadata"}
+{"q": "which ifc class is the pump", "tool": "point_metadata"}
+{"q": "point details for the return air temp", "tool": "point_metadata"}
+{"q": "what device id is the drive", "tool": "point_metadata"}
+{"q": "lora field for the tank level", "tool": "point_metadata"}
+{"q": "what is the min and max of the supply air setpoint", "tool": "point_metadata"}
+{"q": "is the office temperature read only", "tool": "point_metadata"}
+{"q": "where is this point defined", "tool": "point_metadata"}
+{"q": "data type of the fan status", "tool": "point_metadata"}
+{"q": "how often is the meter polled", "tool": "point_metadata"}
+{"q": "address of the main meter energy register", "tool": "point_metadata"}
+{"q": "source of the outdoor temperature point", "tool": "point_metadata"}
+{"q": "which open-meteo field is solar radiation", "tool": "point_metadata"}
+{"q": "mapping of the leak point", "tool": "point_metadata"}
+{"q": "what's the locator for the battery point", "tool": "point_metadata"}
+{"q": "where in the building model is the ups", "tool": "point_metadata"}
+{"q": "path of the cooling valve on the gateway", "tool": "point_metadata"}
+{"q": "how is the sa1 price fed in", "tool": "point_metadata"}

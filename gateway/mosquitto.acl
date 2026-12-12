@@ -1,0 +1,25 @@
+# Who may publish and subscribe where (mosquitto ACL). SPDX-License-Identifier: Apache-2.0
+# the gateway publishes point states, its status and Home Assistant discovery, and reads commands
+user gateway
+topic readwrite bms/#
+topic readwrite homeassistant/#
+# and reads the values fed from outside (points with protocol mqtt)
+topic read ext/#
+
+# dashboards read states and send commands to the .../set topics only
+user homeassistant
+topic read bms/#
+topic write bms/+/+/+/set
+topic readwrite homeassistant/#
+
+user openremote
+topic read bms/#
+topic write bms/+/+/+/set
+
+# the host-side history and map pipelines (host/bento) only read
+user bento
+topic read bms/#
+
+# the host-side feed pipelines (host/bento/streams/feed-*.yaml) only publish outside values for the gateway
+user feeds
+topic write ext/#

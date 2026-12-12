@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy to site.local.json (not committed) and put in your own addresses. 192.0.2.0/24 is a documentation-only range.",
+  "location": { "latitude": -34.93, "longitude": 138.6 },
+  "connections": {
+    "ahu-1": { "address": "192.0.2.27", "port": 47808, "timeout-ms": 3000 },
+    "field-rtu": { "device": "/dev/ser1", "baud": 115200, "parity": "N", "data-bits": 8, "stop-bits": 1, "timeout-ms": 500 },
+    "field-tcp": { "host": "192.0.2.27", "port": 1502, "timeout-ms": 1000 },
+    "weather": { "latitude": -34.93, "longitude": 138.6 },
+    "lora-1": { "device": "/dev/serusb1", "frequency-mhz": 920.0, "bandwidth-khz": 125, "spreading-factor": 9, "coding-rate": 5, "power-dbm": 2, "key-file": "/data/home/qnxuser/gw/etc/secret/lora-1.key" },
+    "tts-1": { "host": "au1.cloud.thethings.network", "port": 8883, "application": "qnx-gateway-demo@ttn", "key-file": "/data/home/qnxuser/gw/etc/secret/tts-1.key", "capath": "/etc/ssl/certs" },
+    "ups-1-snmp": { "host": "192.0.2.27", "port": 1161, "version": 3, "user": "gateway", "auth": "SHA-256", "priv": "AES", "key-file": "/data/home/qnxuser/gw/etc/secret/ups-1-snmp.key", "timeout-ms": 1000, "retries": 1 },
+    "mbus-1": { "host": "192.0.2.27", "port": 10001, "timeout-ms": 3000 },
+    "knx-1": { "iface": "genet0", "individual-address": "1.1.250", "multicast": "224.0.23.12", "ttl": 16 },
+    "bacnet-server": { "device-instance": 2600, "name": "QNX-building-gateway", "iface": "genet0", "port": 47808 },
+    "modbus-server": { "port": 1502, "allow": "192.0.2.0/24,127.0.0.1", "writes": "yes", "command-priority": 10 },
+    "mqtt": { "host": "127.0.0.1", "port": 1883, "site": "demo-plant", "command-priority": 10, "user": "gateway", "password-file": "/data/home/qnxuser/gw/etc/secret/gateway.pw" },
+    "ask": { "port": 8097, "allow": "192.0.2.20" },
+    "usd": { "port": 8098, "allow": "192.0.2.20" }
+  }
+}

@@ -1,0 +1,60 @@
+{"q": "what's the tank sitting at right now", "tool": "read_point"}
+{"q": "give me the discharge pressure reading", "tool": "read_point"}
+{"q": "how warm is it in the office at the moment", "tool": "read_point"}
+{"q": "is the supply fan actually spinning", "tool": "read_point"}
+{"q": "current output frequency on the drive please", "tool": "read_point"}
+{"q": "how many kWh has the main meter clocked", "tool": "read_point"}
+{"q": "run me through everything the pump is reporting", "tool": "equipment_status"}
+{"q": "full picture of the UPS please", "tool": "equipment_status"}
+{"q": "dump all the readings from the chilled water meter", "tool": "equipment_status"}
+{"q": "what's going on with the air handler overall", "tool": "equipment_status"}
+{"q": "show me every value the leak sensor in the basement sends", "tool": "equipment_status"}
+{"q": "how is the remote tank node doing in general", "tool": "equipment_status"}
+{"q": "why is the pump stuck at 40 percent, who set that", "tool": "command_source"}
+{"q": "somebody changed the supply air setpoint, which system did it", "tool": "command_source"}
+{"q": "is the fan off because of an operator override or the schedule", "tool": "command_source"}
+{"q": "which client is holding the speed command and at what level", "tool": "command_source"}
+{"q": "can I release the manual value on the office blind or is something higher in charge", "tool": "command_source"}
+{"q": "list the overrides sitting on the run command", "tool": "command_source"}
+{"q": "anything wrong on site right now", "tool": "active_alarms"}
+{"q": "are any devices not talking to the gateway", "tool": "active_alarms"}
+{"q": "do I need to send someone out tonight", "tool": "active_alarms"}
+{"q": "is there water on the basement floor or a power cut", "tool": "active_alarms"}
+{"q": "which readings can't be trusted at the moment", "tool": "active_alarms"}
+{"q": "give me a health check of the whole plant", "tool": "active_alarms"}
+{"q": "what will the return air be doing this evening", "tool": "forecast"}
+{"q": "how high will state demand get in the next few hours", "tool": "forecast"}
+{"q": "is the prediction for the AHU any good lately", "tool": "forecast"}
+{"q": "expected grid load three hours from now", "tool": "forecast"}
+{"q": "will the building warm up later today going by the model", "tool": "forecast"}
+{"q": "how far off were the demand predictions yesterday", "tool": "forecast"}
+{"q": "is the AHU keeping up with its target temperature", "tool": "setpoint_tracking"}
+{"q": "the flow loop isn't hitting 150, how far off is it", "tool": "setpoint_tracking"}
+{"q": "how close is supply air to where it should be", "tool": "setpoint_tracking"}
+{"q": "is the PI loop on the pump settled or still hunting", "tool": "setpoint_tracking"}
+{"q": "difference between wanted and actual flow", "tool": "setpoint_tracking"}
+{"q": "is the cooling coil able to hold the setpoint today", "tool": "setpoint_tracking"}
+{"q": "why is the site drawing more power than usual", "tool": "energy_breakdown"}
+{"q": "what's eating the electricity bill here", "tool": "energy_breakdown"}
+{"q": "how efficient is the pumping per cubic metre today", "tool": "energy_breakdown"}
+{"q": "how much of the load is the fan versus the pump", "tool": "energy_breakdown"}
+{"q": "how much cooling is the air handler pulling from the chiller", "tool": "energy_breakdown"}
+{"q": "split the meter reading into what uses it", "tool": "energy_breakdown"}
+{"q": "how hot is it outside", "tool": "outdoor_conditions"}
+{"q": "is the smoke haze bad enough to close the dampers", "tool": "outdoor_conditions"}
+{"q": "how strong is the sun on the building right now", "tool": "outdoor_conditions"}
+{"q": "is it humid out there today", "tool": "outdoor_conditions"}
+{"q": "what's the particulate level outdoors", "tool": "outdoor_conditions"}
+{"q": "should we worry about ozone this afternoon", "tool": "outdoor_conditions"}
+{"q": "is power expensive at the moment", "tool": "grid_conditions"}
+{"q": "should we shift pumping to later because of prices", "tool": "grid_conditions"}
+{"q": "is the spot price negative right now", "tool": "grid_conditions"}
+{"q": "how stressed is the South Australian network", "tool": "grid_conditions"}
+{"q": "what's the market doing in SA", "tool": "grid_conditions"}
+{"q": "good time to run the pumps hard, cost wise?", "tool": "grid_conditions"}
+{"q": "which modbus register does the flow value come from", "tool": "point_metadata"}
+{"q": "what BACnet object is the return air temperature", "tool": "point_metadata"}
+{"q": "is the blind position something I can write to", "tool": "point_metadata"}
+{"q": "what are the allowed limits for the speed command", "tool": "point_metadata"}
+{"q": "which IFC element does the leak sensor map to", "tool": "point_metadata"}
+{"q": "what protocol brings in the UPS battery charge", "tool": "point_metadata"}

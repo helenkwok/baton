@@ -1,0 +1,12 @@
+{
+ "header": {"id": "qnx-building-gateway/t-state.ifcx", "ifcxVersion": "ifcx_alpha", "dataVersion": "1.0.0",
+            "author": "twin updater (qnx-building-gateway)", "timestamp": "{{time}}"},
+ "imports": [],
+ "schemas": {"qnxgw::state": {"value": {"dataType": "Object"}}},
+ "data": [
+  {"path": "00000000-0000-5000-8000-000000000001", "point": "ahu-1/temp", "type": "real"},
+  {"path": "00000000-0000-5000-8000-000000000002", "point": "ahu-1/temp-2", "type": "real"},
+  {"path": "00000000-0000-5000-8000-000000000003", "point": "pump-1/run", "type": "bool"},
+  {"path": "00000000-0000-5000-8000-000000000004", "point": "leak-1/leak", "type": "bool"}
+ ]
+}

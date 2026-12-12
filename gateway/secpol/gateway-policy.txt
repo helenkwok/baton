@@ -1,0 +1,276 @@
+# QNX 8.0 security policy for the building gateway. Compile: secpolcompile -m -o gateway-policy.bin gateway-policy.txt
+# Made from a 3 h secpolgenerate recording of the running gateway (16 Nov 2026), then reviewed: see docs/secpol.md.
+# Each gateway component runs under its own type (slm-gateway.xml <SLM:type>); board services stay at type default.
+# Loaded at boot by secpol-boot.sh, just before the gateway starts.
+
+# Don't want any default abilities
+type default_rules;
+allow default_rules self:ability {};
+
+# io-sock's own ability (not in QNX's list): use the host network stack from a typed process
+ability network/jailroot;
+
+type askd_t;
+type bacnet_ahu_1_t;
+type bacnet_server_t;
+type bmsd_t;
+type default;
+type flow_loop_1_t;
+type forecast_t;
+type free_ser1_t;
+type knx_1_t;
+type lora_1_t;
+type mbus_1_t;
+type modbus_rtu_t;
+type modbus_server_t;
+type modbus_tcp_t;
+type mqtt_broker_t;
+type mqtt_publisher_t;
+type obix_server_t;
+type opcua_server_t;
+type tts_1_t;
+type ups_1_snmp_t;
+type usb_serial_t;
+type usb_serial_t__run;
+type usdd_t;
+type weather_t;
+
+class slm {
+    query
+    control
+};
+
+# === Rules for type askd_t ============
+allow_attach askd_t {
+    /dev/ask
+};
+allow askd_t self:ability {
+    nonroot
+    network/jailroot
+    channel_connect:bmsd_t
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+};
+
+# === Rules for type bacnet_ahu_1_t ============
+allow bacnet_ahu_1_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type bacnet_server_t ============
+allow bacnet_server_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type bmsd_t ============
+# bmsd registers every point under /dev/bms, so a point added to the point file needs no policy change.
+# No other type has an attach rule under /dev/bms.
+allow_attach bmsd_t {
+    /dev/bms/...
+};
+allow bmsd_t self:ability {
+    nonroot
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+};
+
+# === Rules for type default ============
+allow_attach default {
+    /dev/slm-gw
+};
+allow default self:ability {
+    nonroot
+    channel_connect:bmsd_t,askd_t
+};
+
+# === Rules for type flow_loop_1_t ============
+allow flow_loop_1_t self:ability {
+    nonroot
+    mem_lock
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+    high_resolution_timer
+};
+
+# === Rules for type forecast_t ============
+allow forecast_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type free_ser1_t ============
+allow free_ser1_t self:ability {
+    spawn
+    fork
+    prot_exec
+    map_fixed
+};
+
+# === Rules for type knx_1_t ============
+allow knx_1_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type lora_1_t ============
+allow lora_1_t self:ability {
+    nonroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t,usb_serial_t
+};
+
+# === Rules for type mbus_1_t ============
+allow mbus_1_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type modbus_rtu_t ============
+allow modbus_rtu_t self:ability {
+    nonroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type modbus_server_t ============
+allow modbus_server_t self:ability {
+    nonroot
+    network/jailroot
+    setuid:1000
+    setgid:1000
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type modbus_tcp_t ============
+allow modbus_tcp_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type mqtt_broker_t ============
+allow mqtt_broker_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+};
+
+# === Rules for type mqtt_publisher_t ============
+allow mqtt_publisher_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type obix_server_t ============
+allow obix_server_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type opcua_server_t ============
+allow opcua_server_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type tts_1_t ============
+allow tts_1_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type ups_1_snmp_t ============
+allow ups_1_snmp_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type usb_serial_t ============
+allow_attach usb_serial_t {
+    /dev/serusb1
+};
+allow usb_serial_t self:ability {
+    pathspace
+    rsrcdbmgr
+    prot_exec
+    map_fixed
+    public_channel
+    settypeid:usb_serial_t__run
+};
+derive_type usb_serial_t run usb_serial_t__run;
+
+# === Rules for type usb_serial_t__run ============
+allow_attach usb_serial_t__run {
+    /dev/serusb1
+};
+allow usb_serial_t__run self:ability {
+    pathspace
+    rsrcdbmgr
+};
+
+# === Rules for type usdd_t ============
+allow usdd_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Rules for type weather_t ============
+allow weather_t self:ability {
+    nonroot
+    network/jailroot
+    prot_exec
+    map_fixed
+    channel_connect:bmsd_t
+};
+
+# === Mount point permission rules ============
+# These represent uses of secpol_resmgr_attach(). By using mount_point
+# rules you can set the permissions used for these mount points.
+# mount_point ... /dev/serusb1;

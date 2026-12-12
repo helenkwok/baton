@@ -1,0 +1,200 @@
+{
+ "arm": "tfidf",
+ "n": 60,
+ "top1": 24,
+ "top2": 33,
+ "top1_ci95": [
+  0.286,
+  0.526
+ ],
+ "top2_ci95": [
+  0.425,
+  0.669
+ ],
+ "gates": {
+  "top1>=48": false,
+  "top2>=54": false
+ },
+ "wrong": [
+  {
+   "q": "what's the tank sitting at right now",
+   "want": "read_point",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "give me the discharge pressure reading",
+   "want": "read_point",
+   "got": "equipment_status"
+  },
+  {
+   "q": "how warm is it in the office at the moment",
+   "want": "read_point",
+   "got": "command_source"
+  },
+  {
+   "q": "is the supply fan actually spinning",
+   "want": "read_point",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "current output frequency on the drive please",
+   "want": "read_point",
+   "got": "active_alarms"
+  },
+  {
+   "q": "how many kWh has the main meter clocked",
+   "want": "read_point",
+   "got": "energy_breakdown"
+  },
+  {
+   "q": "dump all the readings from the chilled water meter",
+   "want": "equipment_status",
+   "got": "energy_breakdown"
+  },
+  {
+   "q": "what's going on with the air handler overall",
+   "want": "equipment_status",
+   "got": "forecast"
+  },
+  {
+   "q": "how is the remote tank node doing in general",
+   "want": "equipment_status",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "somebody changed the supply air setpoint, which system did it",
+   "want": "command_source",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "is the fan off because of an operator override or the schedule",
+   "want": "command_source",
+   "got": "equipment_status"
+  },
+  {
+   "q": "which readings can't be trusted at the moment",
+   "want": "active_alarms",
+   "got": "equipment_status"
+  },
+  {
+   "q": "give me a health check of the whole plant",
+   "want": "active_alarms",
+   "got": "equipment_status"
+  },
+  {
+   "q": "what will the return air be doing this evening",
+   "want": "forecast",
+   "got": "equipment_status"
+  },
+  {
+   "q": "how high will state demand get in the next few hours",
+   "want": "forecast",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "expected grid load three hours from now",
+   "want": "forecast",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "will the building warm up later today going by the model",
+   "want": "forecast",
+   "got": "point_metadata"
+  },
+  {
+   "q": "how far off were the demand predictions yesterday",
+   "want": "forecast",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "is the PI loop on the pump settled or still hunting",
+   "want": "setpoint_tracking",
+   "got": "equipment_status"
+  },
+  {
+   "q": "why is the site drawing more power than usual",
+   "want": "energy_breakdown",
+   "got": "command_source"
+  },
+  {
+   "q": "what's eating the electricity bill here",
+   "want": "energy_breakdown",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "how much of the load is the fan versus the pump",
+   "want": "energy_breakdown",
+   "got": "equipment_status"
+  },
+  {
+   "q": "how much cooling is the air handler pulling from the chiller",
+   "want": "energy_breakdown",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "how hot is it outside",
+   "want": "outdoor_conditions",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "is the smoke haze bad enough to close the dampers",
+   "want": "outdoor_conditions",
+   "got": "command_source"
+  },
+  {
+   "q": "how strong is the sun on the building right now",
+   "want": "outdoor_conditions",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "is it humid out there today",
+   "want": "outdoor_conditions",
+   "got": "active_alarms"
+  },
+  {
+   "q": "what's the particulate level outdoors",
+   "want": "outdoor_conditions",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "is power expensive at the moment",
+   "want": "grid_conditions",
+   "got": "command_source"
+  },
+  {
+   "q": "should we shift pumping to later because of prices",
+   "want": "grid_conditions",
+   "got": "equipment_status"
+  },
+  {
+   "q": "good time to run the pumps hard, cost wise?",
+   "want": "grid_conditions",
+   "got": "read_point"
+  },
+  {
+   "q": "which modbus register does the flow value come from",
+   "want": "point_metadata",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "what BACnet object is the return air temperature",
+   "want": "point_metadata",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "is the blind position something I can write to",
+   "want": "point_metadata",
+   "got": "command_source"
+  },
+  {
+   "q": "what are the allowed limits for the speed command",
+   "want": "point_metadata",
+   "got": "forecast"
+  },
+  {
+   "q": "what protocol brings in the UPS battery charge",
+   "want": "point_metadata",
+   "got": "active_alarms"
+  }
+ ]
+}

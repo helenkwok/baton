@@ -1,0 +1,13 @@
+# build output
+build/
+dist/
+node_modules/
+*.o
+*.so*
+# local notes and secrets
+.env
+*.local.md
+
+# site settings with real addresses (copy points/site.example.json)
+points/site.local.json
+__pycache__/

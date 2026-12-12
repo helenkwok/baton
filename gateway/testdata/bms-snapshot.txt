@@ -1,0 +1,65 @@
+ahu-1/cooling-valve: 0 percent ok 2026-11-14T08:33:24Z
+ahu-1/return-air-temp: 20.28 degrees-celsius ok 2026-11-14T08:33:24Z
+ahu-1/supply-air-temp: 20.32 degrees-celsius ok 2026-11-14T08:33:24Z
+ahu-1/supply-air-temp-setpoint: 17.5 degrees-celsius ok 2026-11-14T08:33:21Z cmd=17.5@10
+ahu-1/supply-fan-command: false - ok 2026-11-14T08:33:21Z cmd=false@8
+ahu-1/supply-fan-status: false - ok 2026-11-14T08:33:24Z
+air-quality/european-aqi: 21 no-units ok 2026-11-14T08:00:00Z
+air-quality/nitrogen-dioxide: 2.3 micrograms-per-cubic-meter ok 2026-11-14T08:00:00Z
+air-quality/ozone: 50 micrograms-per-cubic-meter ok 2026-11-14T08:00:00Z
+air-quality/pm10: 8.8 micrograms-per-cubic-meter ok 2026-11-14T08:00:00Z
+air-quality/pm2-5: 5.7 micrograms-per-cubic-meter ok 2026-11-14T08:00:00Z
+basement-leak-1/battery: - volts uninitialized -
+basement-leak-1/leak: - - uninitialized -
+basement-leak-1/temperature: - degrees-celsius uninitialized -
+chw-meter-1/energy: 48210 kilowatt-hours ok 2026-11-14T08:33:22Z
+chw-meter-1/flow: 0 cubic-meters-per-hour ok 2026-11-14T08:33:22Z
+chw-meter-1/power: 0 kilowatts ok 2026-11-14T08:33:22Z
+chw-meter-1/return-temp: 7 degrees-celsius ok 2026-11-14T08:33:22Z
+chw-meter-1/supply-temp: 7 degrees-celsius ok 2026-11-14T08:33:22Z
+chw-meter-1/volume: 9300 cubic-meters ok 2026-11-14T08:33:22Z
+flow-loop-1/enable: true - ok 2026-11-14T08:33:24Z cmd=true@8
+flow-loop-1/latency: 0 no-units ok 2026-11-14T08:33:24Z
+flow-loop-1/output: 40.2227 percent ok 2026-11-14T08:33:24Z
+flow-loop-1/setpoint: 120 cubic-meters-per-hour ok 2026-11-14T08:33:24Z cmd=120@8
+flow-meter-1/discharge-pressure: 197.479 kilopascals ok 2026-11-14T08:33:23Z
+flow-meter-1/flow: 120.127 cubic-meters-per-hour ok 2026-11-14T08:33:24Z
+flow-meter-1/volume-total: 12792.2 cubic-meters ok 2026-11-14T08:33:22Z
+forecast/ahu-return-air-temp-3h: - degrees-celsius uninitialized -
+forecast/ahu-return-air-temp-3h-error: - degrees-celsius uninitialized -
+forecast/ahu-return-air-temp-6h: - degrees-celsius uninitialized -
+forecast/sa1-demand-1h: 1394.56 megawatts ok 2026-11-14T08:32:48Z
+forecast/sa1-demand-1h-error: - megawatts uninitialized -
+forecast/sa1-demand-3h: 1329.94 megawatts ok 2026-11-14T08:32:48Z
+grid/sa1-demand: 1273.55 megawatts ok 2026-11-14T08:30:00Z
+grid/sa1-price: 135.748 no-units ok 2026-11-14T08:30:00Z
+main-meter/active-power: 13.3443 kilowatts ok 2026-11-14T08:33:24Z
+main-meter/energy: 182433 kilowatt-hours ok 2026-11-14T08:33:22Z
+main-meter/voltage: 230.161 volts ok 2026-11-14T08:33:22Z
+office-1/blind-position: 0 percent ok 2026-11-14T08:32:53Z
+office-1/light: false - ok 2026-11-14T08:32:53Z
+office-1/presence: false - ok 2026-11-14T08:31:58Z
+office-1/room-temp: 21.16 degrees-celsius ok 2026-11-14T08:33:21Z
+pump-1/current: 2.4 amperes ok 2026-11-14T08:33:24Z
+pump-1/fault: false - ok 2026-11-14T08:33:24Z
+pump-1/power: 1.41 kilowatts ok 2026-11-14T08:33:24Z
+pump-1/run-command: true - ok 2026-11-14T08:33:24Z
+pump-1/running: true - ok 2026-11-14T08:33:24Z
+pump-1/specific-energy: 0.0117376 no-units ok 2026-11-14T08:33:24Z
+pump-1/speed: 20 hertz ok 2026-11-14T08:33:24Z
+pump-1/speed-command: 40 percent ok 2026-11-14T08:33:24Z cmd=40.04@16
+tank-1/battery: 4.137 volts ok 2026-11-14T08:33:12Z
+tank-1/level: 46 percent ok 2026-11-14T08:33:12Z
+tank-1/water-temp: 17.31 degrees-celsius ok 2026-11-14T08:33:12Z
+ups-1/alarms: 0 no-units ok 2026-11-14T08:33:22Z
+ups-1/battery-charge: 100 percent ok 2026-11-14T08:33:22Z
+ups-1/battery-low: false - ok 2026-11-14T08:33:22Z
+ups-1/battery-temp: 23 degrees-celsius ok 2026-11-14T08:33:22Z
+ups-1/input-voltage: 230 volts ok 2026-11-14T08:33:22Z
+ups-1/low-battery-time: 5 minutes ok 2026-11-14T08:33:12Z
+ups-1/on-battery: false - ok 2026-11-14T08:33:22Z
+ups-1/output-load: 37 percent ok 2026-11-14T08:33:22Z
+ups-1/runtime: 28 minutes ok 2026-11-14T08:33:22Z
+weather/outdoor-air-temp: 16.3 degrees-celsius ok 2026-11-14T08:22:49Z
+weather/outdoor-humidity: 71 percent-relative-humidity ok 2026-11-14T08:22:49Z
+weather/solar-radiation: 194 watts-per-square-meter ok 2026-11-14T08:22:49Z

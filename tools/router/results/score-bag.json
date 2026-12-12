@@ -1,0 +1,100 @@
+{
+ "arm": "bag",
+ "n": 60,
+ "top1": 44,
+ "top2": 48,
+ "top1_ci95": [
+  0.61,
+  0.829
+ ],
+ "top2_ci95": [
+  0.682,
+  0.882
+ ],
+ "gates": {
+  "top1>=48": false,
+  "top2>=54": false
+ },
+ "wrong": [
+  {
+   "q": "give me the discharge pressure reading",
+   "want": "read_point",
+   "got": "equipment_status"
+  },
+  {
+   "q": "is the supply fan actually spinning",
+   "want": "read_point",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "how many kWh has the main meter clocked",
+   "want": "read_point",
+   "got": "equipment_status"
+  },
+  {
+   "q": "run me through everything the pump is reporting",
+   "want": "equipment_status",
+   "got": "grid_conditions"
+  },
+  {
+   "q": "what's going on with the air handler overall",
+   "want": "equipment_status",
+   "got": "read_point"
+  },
+  {
+   "q": "do I need to send someone out tonight",
+   "want": "active_alarms",
+   "got": "command_source"
+  },
+  {
+   "q": "is there water on the basement floor or a power cut",
+   "want": "active_alarms",
+   "got": "read_point"
+  },
+  {
+   "q": "which readings can't be trusted at the moment",
+   "want": "active_alarms",
+   "got": "equipment_status"
+  },
+  {
+   "q": "how efficient is the pumping per cubic metre today",
+   "want": "energy_breakdown",
+   "got": "outdoor_conditions"
+  },
+  {
+   "q": "how much of the load is the fan versus the pump",
+   "want": "energy_breakdown",
+   "got": "point_metadata"
+  },
+  {
+   "q": "how much cooling is the air handler pulling from the chiller",
+   "want": "energy_breakdown",
+   "got": "setpoint_tracking"
+  },
+  {
+   "q": "split the meter reading into what uses it",
+   "want": "energy_breakdown",
+   "got": "read_point"
+  },
+  {
+   "q": "how strong is the sun on the building right now",
+   "want": "outdoor_conditions",
+   "got": "read_point"
+  },
+  {
+   "q": "should we worry about ozone this afternoon",
+   "want": "outdoor_conditions",
+   "got": "active_alarms"
+  },
+  {
+   "q": "is the blind position something I can write to",
+   "want": "point_metadata",
+   "got": "read_point"
+  },
+  {
+   "q": "which IFC element does the leak sensor map to",
+   "want": "point_metadata",
+   "got": "equipment_status"
+  }
+ ]
+}

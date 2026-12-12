@@ -1,0 +1,296 @@
+<?xml version="1.0"?>
+<!--
+  QNX System Launch and Monitor (SLM) configuration for the building gateway.
+  Runs as its own SLM instance next to the one that boots the board:
+      slm -n /dev/slm-gw -R 10/min /data/home/qnxuser/gw/etc/slm-gateway.xml
+  and is controlled with: slmctl -n /dev/slm-gw "listall -v" | "restart bmsd" | ...
+
+  Every component is restarted by SLM at once if it dies (repair=restart, no back-off; -R 10/min
+  caps a crash loop); bmsd and the protocol clients
+  run as the unprivileged gateway user (uid/gid 1000 here) and bmsd gets only the procnto ability
+  it needs to create /dev/bms paths.
+  Every component has its own security type (<SLM:type>, named after the component) for QNX security
+  policies (secpol): with a policy in effect SLM starts no component without a type; without one, SLM
+  ignores the types.
+  Install directory: /data/home/qnxuser/gw (bin/, etc/, lib/, var/); modbusd finds libmodbus in ../lib (rpath).
+  SPDX-License-Identifier: Apache-2.0
+-->
+<SLM:system>
+
+  <!-- the board's console login holds /dev/ser1 (the field RTU line): stop it once -->
+  <SLM:component name="free-ser1">
+    <SLM:type>free_ser1_t</SLM:type>
+    <SLM:command>/data/home/qnxuser/gw/bin/free-ser1.sh</SLM:command>
+    <SLM:waitfor wait="exits">0</SLM:waitfor>
+  </SLM:component>
+
+  <!-- bmsd answers every message from one thread. 20r is only its priority while it starts (point file, state
+       file); after that QNX message passing runs that thread at the priority of the client it serves (e.g. 30 for
+       the RTU client at 30f). A second thread at 10r writes the state file, so no client waits for the disk. -->
+  <SLM:component name="bmsd">
+    <SLM:type>bmsd_t</SLM:type>
+    <SLM:command>/data/home/qnxuser/gw/bin/bmsd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -s /data/home/qnxuser/gw/var/commands.state -u 1000 -g 1000 -L 7200 -M 8 -A /data/home/qnxuser/gw/etc/override-release.conf</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:priority>20r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:10000">/dev/bms/pump-1/speed</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="modbus-rtu">
+    <SLM:type>modbus_rtu_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:depend>free-ser1</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/modbusd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n field-rtu</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>30f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the flow control loop (PI, every second), above the RTU client so its cycle starts on time while modbusd is
+       busy; it commands pump-1/speed-command at priority 16 through bmsd, so any operator command wins.
+       high_resolution_timer: its timer is not rounded to the 1 ms clock tick; mem_lock: mlockall -->
+  <SLM:component name="flow-loop-1">
+    <SLM:type>flow_loop_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/ctrld</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n flow-loop-1 -o /data/home/qnxuser/gw/var/flow-loop-1.csv</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:ability>nonroot,allow,high_resolution_timer</SLM:ability>
+    <SLM:ability>nonroot,allow,mem_lock</SLM:ability>
+    <SLM:priority>35f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the heat pump's hot-water reset: another ctrld, so the same type and abilities as flow-loop-1 (a type of its
+       own would need a new security policy, which only loads at boot) -->
+  <SLM:component name="hw-reset-1">
+    <SLM:type>flow_loop_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/ctrld</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n hw-reset-1 -o /data/home/qnxuser/gw/var/hw-reset-1.csv</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:ability>nonroot,allow,high_resolution_timer</SLM:ability>
+    <SLM:ability>nonroot,allow,mem_lock</SLM:ability>
+    <SLM:priority>30f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the hot-water plant enable (Guideline 36 lockout): a third ctrld, the same type and abilities -->
+  <SLM:component name="hw-plant-1">
+    <SLM:type>flow_loop_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/ctrld</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n hw-plant-1 -o /data/home/qnxuser/gw/var/hw-plant-1.csv</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:ability>nonroot,allow,high_resolution_timer</SLM:ability>
+    <SLM:ability>nonroot,allow,mem_lock</SLM:ability>
+    <SLM:priority>30f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="modbus-tcp">
+    <SLM:type>modbus_tcp_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/modbusd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n field-tcp</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="weather">
+    <SLM:type>weather_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/weatherd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n weather</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="forecast">
+    <SLM:type>forecast_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/forecastd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n weather -s /data/home/qnxuser/gw/var/forecast.state</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- question service: /dev/ask and the read-only TCP port of connection "ask". It runs as 1001, outside bmsd's
+       writers group (gid 1000), so bmsd refuses any write; hence its own root-owned directory /data/askd. -->
+  <SLM:component name="askd">
+    <SLM:type>askd_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/askd/bin/askd</SLM:command>
+    <SLM:args>-a /data/askd/etc/ask.conf -c /data/askd/etc/points.conf -k /data/askd/etc/connections.conf -m /data/askd/etc/router-v1.qgr</SLM:args>
+    <SLM:user>1001:1001</SLM:user>
+    <SLM:ability>nonroot,allow,pathspace</SLM:ability>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the plant as a live OpenUSD stage (OpenUSD core on QNX, ports/openusd) and its read-only HTTP port of connection
+       "usd". Like askd it runs as 1001, outside bmsd's writers group, from its own root-owned /data/usdd. -->
+  <SLM:component name="usdd">
+    <SLM:type>usdd_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/usdd/bin/usdd</SLM:command>
+    <SLM:args>-s /data/usdd/etc/demo-plant.usda -k /data/usdd/etc/connections.conf</SLM:args>
+    <SLM:user>1001:1001</SLM:user>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="bacnet-ahu-1">
+    <SLM:type>bacnet_ahu_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/bacnetd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n ahu-1</SLM:args>
+    <SLM:envvar>BACNET_IFACE=genet0</SLM:envvar>
+    <SLM:envvar>BACNET_IP_PORT=47809</SLM:envvar>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- USB serial driver (QNX SDP 8.0 sbin/devc-serusb) for the LoRa dongle (Cypress USB-UART, 04b4:0003); runs as
+       root, as a driver (with free-ser1, the gateway's only root components). Started by vendor and device id, so it
+       watches for the dongle being plugged in. No waitfor, so the gateway starts without the dongle; lorad keeps trying
+       to open it every 5 s. -->
+  <SLM:component name="usb-serial">
+    <SLM:type>usb_serial_t</SLM:type>
+    <SLM:command>/data/home/qnxuser/gw/bin/devc-serusb</SLM:command>
+    <SLM:args>-F -o nodaemon -d vid=0x04b4,did=0x0003</SLM:args>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- raw LoRa receiver for the remote tank node; frames checked with HMAC-SHA256 (key in etc/secret/lora-1.key,
+       gateway/lora-key.sh) -->
+  <SLM:component name="lora-1">
+    <SLM:type>lora_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:depend>usb-serial</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/lorad</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n lora-1</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- LoRaWAN sensors through The Things Stack: an outgoing MQTT connection with TLS to the network server; the API
+       key (read application traffic only) in etc/secret/tts-1.key, mode 600 -->
+  <SLM:component name="tts-1">
+    <SLM:type>tts_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/ttsd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n tts-1</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the controls UPS over SNMPv3 (net-snmp, ports/net-snmp; libnetsnmp in ../lib): UPS-MIB objects as points,
+       upsConfigLowBattTime written with SET; passphrases in etc/secret/ups-1-snmp.key (gateway/snmp-key.sh), mode 600 -->
+  <SLM:component name="ups-1-snmp">
+    <SLM:type>ups_1_snmp_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/snmpcd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n ups-1-snmp</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the M-Bus line (libmbus, ports/libmbus; libmbus in ../lib): meters behind a level converter with a TCP port -->
+  <SLM:component name="mbus-1">
+    <SLM:type>mbus_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/mbusd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n mbus-1</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- KNX through KNXnet/IP routing (multicast 224.0.23.12, UDP 3671 on the interface in connections.conf); unauthenticated,
+       so the KNX IP network belongs on its own VLAN -->
+  <SLM:component name="knx-1">
+    <SLM:type>knx_1_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/knxcd</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/points.conf -k /data/home/qnxuser/gw/etc/connections.conf -n knx-1</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="mqtt-broker">
+    <SLM:type>mqtt_broker_t</SLM:type>
+    <SLM:command>/data/home/qnxuser/gw/bin/mosquitto</SLM:command>
+    <SLM:args>-c /data/home/qnxuser/gw/etc/mosquitto.conf</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="mqtt-publisher">
+    <SLM:type>mqtt_publisher_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:depend>mqtt-broker</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/mqttd</SLM:command>
+    <SLM:args>-m /data/home/qnxuser/gw/etc/mqtt.conf -d /data/home/qnxuser/gw/etc/ha-discovery.conf -k /data/home/qnxuser/gw/etc/connections.conf</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the gateway's own Modbus TCP server; for port 502 start it as root (drop the user line) and it
+       switches to -u/-g once the port is open -->
+  <SLM:component name="modbus-server">
+    <SLM:type>modbus_server_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/mbgwd</SLM:command>
+    <SLM:args>-m /data/home/qnxuser/gw/etc/modbus-map.conf -k /data/home/qnxuser/gw/etc/connections.conf -u 1000 -g 1000</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="bacnet-server">
+    <SLM:type>bacnet_server_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/bacgwd</SLM:command>
+    <SLM:args>-b /data/home/qnxuser/gw/etc/bacnet-objects.conf -k /data/home/qnxuser/gw/etc/connections.conf</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the gateway's OPC UA server (OPC UA for BACnet model), opc.tcp port 4840: anyone may read; users from
+       etc/secret/opcua-<user>.pw (gateway/opcua-users.sh) may write over SignAndEncrypt, at priority 8
+       (OPC 30030 Annex B.5) or at the priority of a Priority_Array element; certificates in etc/opcua -->
+  <SLM:component name="opcua-server">
+    <SLM:type>opcua_server_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/uagwd</SLM:command>
+    <SLM:args>-b /data/home/qnxuser/gw/etc/bacnet-objects.conf -k /data/home/qnxuser/gw/etc/connections.conf -w 8 -P /data/home/qnxuser/gw/etc/opcua -U /data/home/qnxuser/gw/etc/secret</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <!-- the gateway's oBIX 1.1 server, https port 8443: every request needs a login (etc/secret/obix-rw-<user>.pw
+       may write, obix-ro-<user>.pw only read; gateway/obix-users.sh); writes at priority 10, the level of the MQTT
+       commands, so an operator at 8 still wins; self-signed certificate in etc/obix (made on first start) -->
+  <SLM:component name="obix-server">
+    <SLM:type>obix_server_t</SLM:type>
+    <SLM:depend>bmsd</SLM:depend>
+    <SLM:command>/data/home/qnxuser/gw/bin/obixd</SLM:command>
+    <SLM:args>-b /data/home/qnxuser/gw/etc/bacnet-objects.conf -k /data/home/qnxuser/gw/etc/connections.conf -w 10 -C /data/home/qnxuser/gw/etc/obix -U /data/home/qnxuser/gw/etc/secret</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+</SLM:system>

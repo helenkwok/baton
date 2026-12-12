@@ -1,0 +1,29 @@
+# Unit tests for feed-aemo.yaml: bento test ./streams/   (needs /config/map-points.json and the env variables set)
+# The CSV is a cut-down DispatchIS report of 2026-11-10 (Source: AEMO); its interval ends 19:35 AEST = 09:35 UTC.
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  - name: SA1 price and demand, stamped with the start of the interval in UTC
+    target_processors: parse_dispatch
+    input_batch:
+      - content: |
+          C,NEMP.WORLD,DISPATCHIS,AEMO,PUBLIC,2026/11/10,19:30:08,0000000547845164,DISPATCHIS,0000000547845163
+          I,DISPATCH,PRICE,5,SETTLEMENTDATE,RUNNO,REGIONID,DISPATCHINTERVAL,INTERVENTION,RRP,EEP
+          D,DISPATCH,PRICE,5,"2026/11/10 19:35:00",1,NSW1,20261110187,0,61.5,0
+          D,DISPATCH,PRICE,5,"2026/11/10 19:35:00",1,SA1,20261110187,1,99.9,0
+          D,DISPATCH,PRICE,5,"2026/11/10 19:35:00",1,SA1,20261110187,0,-24.29,0
+          I,DISPATCH,REGIONSUM,9,SETTLEMENTDATE,RUNNO,REGIONID,DISPATCHINTERVAL,INTERVENTION,TOTALDEMAND,AVAILABLEGENERATION
+          D,DISPATCH,REGIONSUM,9,"2026/11/10 19:35:00",1,NSW1,20261110187,0,8000.1,9000
+          D,DISPATCH,REGIONSUM,9,"2026/11/10 19:35:00",1,SA1,20261110187,0,1580.37,4335.34139
+          C,"END OF REPORT",1067
+    output_batches:
+      - - json_equals:
+            - { topic: ext/demo-plant/grid/sa1-price, value: -24.29, time: "2026-11-10T09:30:00Z" }
+            - { topic: ext/demo-plant/grid/sa1-demand, value: 1580.37, time: "2026-11-10T09:30:00Z" }
+
+  - name: one feed message per point, topic in metadata
+    target_processors: to_feed_message
+    input_batch:
+      - content: '{"topic":"ext/demo-plant/grid/sa1-price","value":24.29,"time":"2026-11-10T09:30:00Z"}'
+    output_batches:
+      - - json_equals: { value: 24.29, time: "2026-11-10T09:30:00Z" }
+          metadata_equals: { topic: ext/demo-plant/grid/sa1-price }

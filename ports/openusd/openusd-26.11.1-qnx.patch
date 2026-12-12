@@ -1,0 +1,558 @@
+diff --git a/pxr/base/arch/CMakeLists.txt b/pxr/base/arch/CMakeLists.txt
+index 23042e1..c5bbbf3 100644
+--- a/pxr/base/arch/CMakeLists.txt
++++ b/pxr/base/arch/CMakeLists.txt
+@@ -16,6 +16,8 @@ elseif (APPLE)
+     set(ARCH_PLATFORM_HEADERS darwin.h)
+     set(ARCH_PLATFORM_CPPFILES darwin.mm)
+     set(ARCH_PLATFORM_LIBS "-framework Foundation" ${ARCH_PLATFORM_LIBS})
++elseif (CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    set(ARCH_PLATFORM_LIBS regex ${ARCH_PLATFORM_LIBS})
+ endif()
+ 
+ pxr_library(arch
+diff --git a/pxr/base/arch/align.cpp b/pxr/base/arch/align.cpp
+index 772d118..c1dabb4 100644
+--- a/pxr/base/arch/align.cpp
++++ b/pxr/base/arch/align.cpp
+@@ -24,7 +24,7 @@ PXR_NAMESPACE_OPEN_SCOPE
+ void *
+ ArchAlignedAlloc(size_t alignment, size_t size)
+ {
+-#if defined(ARCH_OS_DARWIN) || (defined(ARCH_OS_LINUX) && defined(__GLIBCXX__) && !defined(_GLIBCXX_HAVE_ALIGNED_ALLOC))
++#if defined(ARCH_OS_DARWIN) || defined(ARCH_OS_QNX) || (defined(ARCH_OS_LINUX) && defined(__GLIBCXX__) && !defined(_GLIBCXX_HAVE_ALIGNED_ALLOC))
+     // alignment must be >= sizeof(void*)
+     if (alignment < sizeof(void*)) {
+         alignment = sizeof(void*);
+@@ -47,7 +47,7 @@ ArchAlignedAlloc(size_t alignment, size_t size)
+ void
+ ArchAlignedFree(void* ptr)
+ {
+-#if defined(ARCH_OS_DARWIN) || (defined(ARCH_OS_LINUX) && defined(__GLIBCXX__) && !defined(_GLIBCXX_HAVE_ALIGNED_ALLOC))
++#if defined(ARCH_OS_DARWIN) || defined(ARCH_OS_QNX) || (defined(ARCH_OS_LINUX) && defined(__GLIBCXX__) && !defined(_GLIBCXX_HAVE_ALIGNED_ALLOC))
+     free(ptr);
+ #elif defined(ARCH_OS_WINDOWS)
+     _aligned_free(ptr);
+diff --git a/pxr/base/arch/assumptions.cpp b/pxr/base/arch/assumptions.cpp
+index 1029b32..5c1f166 100644
+--- a/pxr/base/arch/assumptions.cpp
++++ b/pxr/base/arch/assumptions.cpp
+@@ -18,7 +18,7 @@
+ #include <cstring>
+ #include <limits>
+ 
+-#if defined(ARCH_OS_LINUX)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_QNX)
+ #include <unistd.h>
+ #elif defined(ARCH_OS_DARWIN)
+ #include <sys/sysctl.h>
+@@ -37,6 +37,10 @@ Arch_ObtainCacheLineSize()
+     return sysconf(_SC_LEVEL1_DCACHE_LINESIZE);
+ #elif defined(ARCH_OS_WASM_VM)
+     return 64;
++#elif defined(ARCH_OS_QNX)
++    // QNX has no sysconf name for it; the L1 data cache line is 64 bytes on the
++    // supported CPUs (x86_64 and AArch64 Cortex-A).
++    return 64;
+ #elif defined(ARCH_OS_DARWIN)
+     size_t cacheLineSize = 0;
+     size_t cacheLineSizeSize = sizeof(cacheLineSize);
+diff --git a/pxr/base/arch/daemon.cpp b/pxr/base/arch/daemon.cpp
+index ef14034..6752e4f 100644
+--- a/pxr/base/arch/daemon.cpp
++++ b/pxr/base/arch/daemon.cpp
+@@ -28,7 +28,7 @@ PXR_NAMESPACE_OPEN_SCOPE
+ int
+ ArchCloseAllFiles(int nExcept, const int* exceptFds)
+ {
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN) || defined(ARCH_OS_QNX)
+ 
+     int status, retStatus, retErrno;
+     int i, j, maxfd, maxExcept = -1;
+@@ -40,7 +40,11 @@ ArchCloseAllFiles(int nExcept, const int* exceptFds)
+ 
+     if (limits.rlim_cur == RLIM_INFINITY)
+     {
++#if defined(ARCH_OS_QNX)
++        maxfd = (int)sysconf(_SC_OPEN_MAX);
++#else
+         maxfd = NOFILE;
++#endif
+     }
+     else
+     {
+diff --git a/pxr/base/arch/debugger.cpp b/pxr/base/arch/debugger.cpp
+index 81aa582..8c3964d 100644
+--- a/pxr/base/arch/debugger.cpp
++++ b/pxr/base/arch/debugger.cpp
+@@ -34,6 +34,11 @@
+ #include <string_view>
+ #include <system_error>
+ #endif
++#if defined(ARCH_OS_QNX)
++#include <csignal>
++#include <cstdlib>
++#include <unistd.h>
++#endif
+ #if defined(ARCH_OS_DARWIN)
+ #include <sys/sysctl.h>
+ #endif
+diff --git a/pxr/base/arch/defines.h b/pxr/base/arch/defines.h
+index b7ed634..295a02c 100644
+--- a/pxr/base/arch/defines.h
++++ b/pxr/base/arch/defines.h
+@@ -14,6 +14,8 @@
+ #define ARCH_OS_WASM_VM
+ #elif defined(__linux__)
+ #define ARCH_OS_LINUX
++#elif defined(__QNX__)
++#define ARCH_OS_QNX
+ #elif defined(__APPLE__)
+ #include "TargetConditionals.h"
+ #define ARCH_OS_DARWIN
+diff --git a/pxr/base/arch/fileSystem.cpp b/pxr/base/arch/fileSystem.cpp
+index 7d9c17a..7364683 100644
+--- a/pxr/base/arch/fileSystem.cpp
++++ b/pxr/base/arch/fileSystem.cpp
+@@ -44,6 +44,9 @@
+ #include <unistd.h>
+ #include <utime.h>
+ #endif
++#if defined(ARCH_OS_QNX)
++#include <sys/iomgr.h>
++#endif
+ 
+ #if defined(ARCH_OS_DARWIN)
+ #include "pxr/base/arch/darwin.h"
+@@ -273,7 +276,7 @@ bool
+ ArchStatIsWritable(const ArchStatType *st)
+ {
+ #if defined(ARCH_OS_LINUX) || defined (ARCH_OS_DARWIN) || \
+-    defined(ARCH_OS_WASM_VM)
++    defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     if (st) {
+         return (st->st_mode & S_IWOTH) ||
+             ((getegid() == st->st_gid) && (st->st_mode & S_IWGRP)) ||
+@@ -310,7 +313,7 @@ ArchGetModificationTime(const char* pathname, double* time)
+ double
+ ArchGetModificationTime(const ArchStatType& st)
+ {
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     return st.st_mtim.tv_sec + 1e-9*st.st_mtim.tv_nsec;
+ #elif defined(ARCH_OS_DARWIN)
+     return st.st_mtimespec.tv_sec + 1e-9*st.st_mtimespec.tv_nsec;
+@@ -553,7 +556,7 @@ ArchGetStatMode(const char *pathname, int *mode)
+ double
+ ArchGetAccessTime(const struct stat& st)
+ {
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     return st.st_atim.tv_sec + 1e-9*st.st_atim.tv_nsec;
+ #elif defined(ARCH_OS_DARWIN)
+     return st.st_atimespec.tv_sec + 1e-9*st.st_atimespec.tv_nsec;
+@@ -568,7 +571,7 @@ ArchGetAccessTime(const struct stat& st)
+ double
+ ArchGetStatusChangeTime(const struct stat& st)
+ {
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     return st.st_ctim.tv_sec + 1e-9*st.st_ctim.tv_nsec;
+ #elif defined(ARCH_OS_DARWIN)
+     return st.st_ctimespec.tv_sec + 1e-9*st.st_ctimespec.tv_nsec;
+@@ -599,7 +602,7 @@ ArchGetFileLength(FILE *file)
+     if (!file)
+         return -1;
+ #if defined (ARCH_OS_LINUX) || defined (ARCH_OS_DARWIN) || \
+-    defined(ARCH_OS_WASM_VM)
++    defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     struct stat buf;
+     return fstat(fileno(file), &buf) < 0 ? -1 :
+         static_cast<int64_t>(buf.st_size);
+@@ -614,7 +617,7 @@ int64_t
+ ArchGetFileLength(const char* fileName)
+ {
+ #if defined (ARCH_OS_LINUX) || defined (ARCH_OS_DARWIN) || \
+-    defined(ARCH_OS_WASM_VM)
++    defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     struct stat buf;
+     return stat(fileName, &buf) < 0 ? -1 : static_cast<int64_t>(buf.st_size);
+ #elif defined (ARCH_OS_WINDOWS)
+@@ -648,6 +651,14 @@ ArchGetFileName(FILE *file)
+         result.assign(buf, buf + r);
+     }
+     return result;
++#elif defined (ARCH_OS_QNX)
++    // No /proc/self/fd on QNX: ask the resource manager for the path.
++    string result;
++    char buf[PATH_MAX];
++    if (iofdinfo(fileno(file), 0, nullptr, buf, sizeof(buf)) != -1) {
++        result = buf;
++    }
++    return result;
+ #elif defined (ARCH_OS_DARWIN)
+     string result;
+     char buf[MAXPATHLEN];
+@@ -861,7 +872,8 @@ Arch_InitTmpDir()
+         // set, the following call will leak a string.
+         _TmpDir = strdup(tmpdir.c_str());
+     } else {
+-#if defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
++        // QNX: /var/tmp need not exist on a target, /tmp does.
+         // Note: WASM will always create /tmp as part of its in memory
+         // filesystem. All data will be lost when the VM is shut down.
+         _TmpDir = "/tmp";
+diff --git a/pxr/base/arch/fileSystem.h b/pxr/base/arch/fileSystem.h
+index d7eb4d2..8f8f31c 100644
+--- a/pxr/base/arch/fileSystem.h
++++ b/pxr/base/arch/fileSystem.h
+@@ -29,6 +29,10 @@
+ #include <unistd.h>
+ #include <sys/statfs.h>
+ #include <glob.h>
++#elif defined(ARCH_OS_QNX)
++#include <unistd.h>
++#include <sys/statvfs.h>
++#include <glob.h>
+ #elif defined(ARCH_OS_DARWIN)
+ #include <unistd.h>
+ #include <sys/mount.h>
+diff --git a/pxr/base/arch/math.h b/pxr/base/arch/math.h
+index ccd53a6..00cc576 100644
+--- a/pxr/base/arch/math.h
++++ b/pxr/base/arch/math.h
+@@ -89,7 +89,7 @@ inline double ArchBitPatternToDouble(uint64_t v) {
+ #error Unknown system architecture.
+ #endif
+ 
+-#if defined(ARCH_OS_LINUX) || defined(doxygen)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_QNX) || defined(doxygen)
+ 
+ /// Computes the sine and cosine of the specified value as a float.
+ inline void ArchSinCosf(float v, float *s, float *c) { sincosf(v, s, c); }
+diff --git a/pxr/base/arch/stackTrace.cpp b/pxr/base/arch/stackTrace.cpp
+index 7b769c4..dfd895a 100644
+--- a/pxr/base/arch/stackTrace.cpp
++++ b/pxr/base/arch/stackTrace.cpp
+@@ -63,8 +63,15 @@
+ #include <ucontext.h>
+ #endif
+ 
+-#if defined(ARCH_OS_LINUX) && defined(ARCH_BITS_64)
++#if (defined(ARCH_OS_LINUX) || defined(ARCH_OS_QNX)) && defined(ARCH_BITS_64)
++#if defined(ARCH_OS_QNX) && !defined(_GNU_SOURCE)
++// QNX declares _Unwind_Backtrace() only for _GNU_SOURCE; limit that to this header.
++#define _GNU_SOURCE
+ #include <unwind.h>
++#undef _GNU_SOURCE
++#else
++#include <unwind.h>
++#endif
+ #endif
+ 
+ #if defined(ARCH_OS_DARWIN)
+@@ -96,7 +103,7 @@ typedef int (*ForkFunc)(void);
+ ForkFunc Arch_nonLockingFork =
+ #if defined(ARCH_OS_LINUX)
+     (ForkFunc)dlsym(RTLD_DEFAULT, "_Fork");
+-#elif defined(ARCH_OS_DARWIN) || defined(ARCH_OS_WASM_VM)
++#elif defined(ARCH_OS_DARWIN) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     NULL;
+ #else
+ #error Unknown architecture.
+@@ -1593,7 +1600,7 @@ ArchGetStackFrames(size_t maxDepth, size_t skip, vector<uintptr_t> *frames)
+     frames->resize(ArchGetStackFrames(maxDepth, skip, frames->data()));
+ }
+ 
+-#if defined(ARCH_OS_LINUX) && defined(ARCH_BITS_64)
++#if (defined(ARCH_OS_LINUX) || defined(ARCH_OS_QNX)) && defined(ARCH_BITS_64)
+ struct Arch_UnwindContext {
+ public:
+     Arch_UnwindContext(size_t maxdepth, size_t skip, uintptr_t* frames) :
+diff --git a/pxr/base/arch/symbols.cpp b/pxr/base/arch/symbols.cpp
+index aff4a9a..879d414 100644
+--- a/pxr/base/arch/symbols.cpp
++++ b/pxr/base/arch/symbols.cpp
+@@ -10,7 +10,7 @@
+ #include "pxr/base/arch/symbols.h"
+ #include "pxr/base/arch/defines.h"
+ 
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+ #include <dlfcn.h>
+ #elif defined(ARCH_OS_DARWIN)
+ #include <dlfcn.h>
+@@ -28,7 +28,7 @@ ArchGetAddressInfo(
+     std::string* objectPath, void** baseAddress,
+     std::string* symbolName, void** symbolAddress)
+ {
+-#if defined(_GNU_SOURCE) || defined(ARCH_OS_DARWIN)
++#if defined(_GNU_SOURCE) || defined(ARCH_OS_DARWIN) || defined(ARCH_OS_QNX)
+ 
+     Dl_info info;
+     if (dladdr(address, &info)) {
+diff --git a/pxr/base/arch/systemInfo.cpp b/pxr/base/arch/systemInfo.cpp
+index 021eb53..55073d4 100644
+--- a/pxr/base/arch/systemInfo.cpp
++++ b/pxr/base/arch/systemInfo.cpp
+@@ -15,7 +15,7 @@
+ #include <functional>
+ #include <limits>
+ 
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+ 
+     #include <sys/types.h>
+     #include <sys/stat.h>
+@@ -168,6 +168,23 @@ ArchGetExecutablePath()
+                     return true;
+                 }
+             });
++#elif defined(ARCH_OS_QNX)
++
++    // On QNX /proc/self/exefile holds the executable path as text.
++    std::string path;
++    if (FILE* f = fopen("/proc/self/exefile", "r")) {
++        char buffer[ARCH_PATH_MAX];
++        const size_t n = fread(buffer, 1, sizeof(buffer) - 1, f);
++        fclose(f);
++        buffer[n] = '\0';
++        path = buffer;
++    }
++    if (path.empty()) {
++        ARCH_WARNING("Unable to read /proc/self/exefile to obtain "
++                     "executable path");
++    }
++    return path;
++
+ #elif defined(ARCH_OS_WASM_VM)
+     // We use a placeholder name here so that methods which query this
+     // value receive a string that looks like a valid executable path.
+@@ -180,7 +197,7 @@ int
+ ArchGetPageSize()
+ {
+ #if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN) || \
+-    defined(ARCH_OS_WASM_VM)
++    defined(ARCH_OS_WASM_VM) || defined(ARCH_OS_QNX)
+     return sysconf(_SC_PAGE_SIZE);
+ #elif defined(ARCH_OS_WINDOWS)
+     SYSTEM_INFO info;
+diff --git a/pxr/base/arch/testenv/testThreads.cpp b/pxr/base/arch/testenv/testThreads.cpp
+index b89ce63..39e47d7 100644
+--- a/pxr/base/arch/testenv/testThreads.cpp
++++ b/pxr/base/arch/testenv/testThreads.cpp
+@@ -32,6 +32,14 @@ PXR_NAMESPACE_USING_DIRECTIVE
+ #define TEST_HAS_FULL_THREAD_API
+ #endif
+ 
++// QNX can set and read back thread names but has no priority facility in
++// ArchSetThisThreadPriority(): naming takes the full path, priority asserts
++// the documented failure.
++#if defined(ARCH_OS_QNX)
++#define TEST_HAS_FULL_THREAD_API
++#define TEST_HAS_NO_THREAD_PRIORITY
++#endif
++
+ // WASM can set a name via emscripten_set_thread_name(), but only when built
+ // with --threadprofiler, and it offers no way to read one back.
+ #if defined(ARCH_OS_WASM_VM) && \
+@@ -110,6 +118,16 @@ static void TestNaming()
+     ARCH_AXIOM(name.size() == 63);
+     ARCH_AXIOM(name == longName.substr(0, 63));
+ #endif
++
++#if defined(ARCH_OS_QNX)
++    // QNX enforces _NTO_THREAD_NAME_MAX (100), so names are truncated to 99
++    // bytes.
++    std::string longName(200, 'x');
++    ARCH_AXIOM(ArchSetThisThreadName(longName.c_str()));
++    name = ArchGetThisThreadName();
++    ARCH_AXIOM(name.size() == 99);
++    ARCH_AXIOM(name == longName.substr(0, 99));
++#endif
+ }
+ 
+ // Naming is a per-thread attribute: a name set on a worker must not leak back
+@@ -139,6 +157,13 @@ static void TestNameIsPerThread()
+ // realistic configuration. The other platforms assume a normal-priority start.
+ static bool CanTestPriority()
+ {
++#if defined(TEST_HAS_NO_THREAD_PRIORITY)
++    ARCH_AXIOM(!ArchSetThisThreadPriority(ArchThreadPriorityLow));
++    ARCH_AXIOM(!ArchSetThisThreadPriority(ArchThreadPriorityLowest));
++    printf("Skipping priority tests: no thread priority facility on this "
++           "platform (failure reported, as documented).\n");
++    return false;
++#endif
+ #if defined(ARCH_OS_LINUX)
+     // getpriority() returns -1 on error, but -1 is also a valid nice value, so
+     // check errno explicitly.
+diff --git a/pxr/base/arch/threads.cpp b/pxr/base/arch/threads.cpp
+index 8d65d31..6084235 100644
+--- a/pxr/base/arch/threads.cpp
++++ b/pxr/base/arch/threads.cpp
+@@ -23,6 +23,11 @@
+ #  include <sys/qos.h>
+ #endif
+ 
++#if defined(ARCH_OS_QNX)
++#  include <pthread.h>
++#  include <sys/neutrino.h>
++#endif
++
+ #if defined(ARCH_OS_WINDOWS)
+ #  include <Windows.h>
+ #endif
+@@ -52,7 +57,7 @@ namespace {
+ const std::thread::id _mainThreadId = std::this_thread::get_id();
+ 
+ #if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN) || \
+-    defined(ARCH_WASM_THREAD_NAMING)
++    defined(ARCH_OS_QNX) || defined(ARCH_WASM_THREAD_NAMING)
+ 
+ // Every naming API except Windows imposes a byte limit on the name.  Linux and
+ // MacOS reject an over-long name outright; Emscripten cuts one on a byte
+@@ -64,6 +69,9 @@ constexpr size_t _maxThreadNameLen = 15;
+ #  elif defined(ARCH_OS_DARWIN)
+ // The kernel enforces MAXTHREADNAMESIZE (64), including the null terminator.
+ constexpr size_t _maxThreadNameLen = 63;
++#  elif defined(ARCH_OS_QNX)
++// The kernel enforces _NTO_THREAD_NAME_MAX (100), including the null terminator.
++constexpr size_t _maxThreadNameLen = _NTO_THREAD_NAME_MAX - 1;
+ #  else
+ // emscripten_set_thread_name() documents a 32-byte limit but not whether that
+ // counts the null terminator.  Use 31, which is within the limit on either
+@@ -161,7 +169,7 @@ ArchSetThisThreadName(char const *name)
+         return false;
+     }
+ 
+-#if defined(ARCH_OS_LINUX)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_QNX)
+     char buf[_maxThreadNameLen + 1];
+     return pthread_setname_np(
+         pthread_self(), _TruncateUtf8(name, buf, _maxThreadNameLen)) == 0;
+@@ -201,7 +209,7 @@ ArchSetThisThreadName(char const *name)
+ std::string
+ ArchGetThisThreadName()
+ {
+-#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN)
++#if defined(ARCH_OS_LINUX) || defined(ARCH_OS_DARWIN) || defined(ARCH_OS_QNX)
+     // ArchSetThisThreadName() truncates to _maxThreadNameLen, and so does the
+     // kernel, so this buffer cannot be too small.
+     char buf[_maxThreadNameLen + 1] = {};
+diff --git a/pxr/base/gf/numericCast.h b/pxr/base/gf/numericCast.h
+index 134b889..c2d09ba 100644
+--- a/pxr/base/gf/numericCast.h
++++ b/pxr/base/gf/numericCast.h
+@@ -133,12 +133,12 @@ GfNumericCast(From from, GfNumericCastFailureType *failType = nullptr)
+     else if constexpr (GfIsFloatingPoint<From>::value &&
+                        std::is_integral_v<To>) {
+         // If the floating point value is NaN we cannot convert.
+-        if (std::isnan(from)) {
++        if (std::isnan(static_cast<double>(from))) {
+             setFail(GfNumericCastNaN);
+             return {};
+         }
+         // If the floating point value is an infinity we cannot convert.
+-        if (std::isinf(from)) {
++        if (std::isinf(static_cast<double>(from))) {
+             setFail(std::signbit(static_cast<double>(from))
+                     ? GfNumericCastNegOverflow
+                     : GfNumericCastPosOverflow);
+diff --git a/pxr/base/tf/atomicRenameUtil.cpp b/pxr/base/tf/atomicRenameUtil.cpp
+index 5b26fb8..2a49e98 100644
+--- a/pxr/base/tf/atomicRenameUtil.cpp
++++ b/pxr/base/tf/atomicRenameUtil.cpp
+@@ -84,6 +84,16 @@ static const bool requireWritePermissionDefault = true;
+     #define ACCESSPERMS 0666
+     #define DEFFILEMODE 0666
+ #endif
++#ifdef ARCH_OS_QNX
++    // BSD macros, not in QNX's sys/stat.h; the usual BSD values.
++    #ifndef ACCESSPERMS
++    #define ACCESSPERMS (S_IRWXU | S_IRWXG | S_IRWXO)
++    #endif
++    #ifndef DEFFILEMODE
++    #define DEFFILEMODE \
++        (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH)
++    #endif
++#endif
+ 
+ TF_DEFINE_ENV_SETTING(
+     TF_REQUIRE_FILESYSTEM_WRITE_PERMISSION, requireWritePermissionDefault,
+diff --git a/pxr/base/tf/diagnostic.cpp b/pxr/base/tf/diagnostic.cpp
+index e08d11e..7dc3665 100644
+--- a/pxr/base/tf/diagnostic.cpp
++++ b/pxr/base/tf/diagnostic.cpp
+@@ -23,6 +23,8 @@
+ 
+ #if defined(ARCH_OS_WASM_VM)
+ #include <emscripten.h>
++#elif !defined(ARCH_OS_WINDOWS)
++#include <unistd.h>
+ #endif
+ 
+ using std::string;
+diff --git a/pxr/base/tf/fileUtils.cpp b/pxr/base/tf/fileUtils.cpp
+index ab2aa13..52dfec2 100644
+--- a/pxr/base/tf/fileUtils.cpp
++++ b/pxr/base/tf/fileUtils.cpp
+@@ -411,7 +411,14 @@ TfReadDir(
+     }
+ #else
+     DIR *dir;
++#if defined(ARCH_OS_QNX)
++    // QNX's struct dirent ends in a flexible array (d_name[]); readdir_r()
++    // needs room after it for the longest name.
++    alignas(struct dirent) char entryBuf[sizeof(struct dirent) + NAME_MAX + 1];
++    struct dirent &entry = *reinterpret_cast<struct dirent *>(entryBuf);
++#else
+     struct dirent entry;
++#endif
+     struct dirent *result;
+     int rc;
+ 
+diff --git a/pxr/base/tf/testenv/atomicOfstreamWrapper.cpp b/pxr/base/tf/testenv/atomicOfstreamWrapper.cpp
+index a169795..e62cfb8 100644
+--- a/pxr/base/tf/testenv/atomicOfstreamWrapper.cpp
++++ b/pxr/base/tf/testenv/atomicOfstreamWrapper.cpp
+@@ -256,6 +256,16 @@ TestFilePermissions()
+     #define ACCESSPERMS 0666
+     #define DEFFILEMODE 0666
+ #endif
++#ifdef ARCH_OS_QNX
++    // BSD macros, not in QNX's sys/stat.h; the usual BSD values.
++    #ifndef ACCESSPERMS
++    #define ACCESSPERMS (S_IRWXU | S_IRWXG | S_IRWXO)
++    #endif
++    #ifndef DEFFILEMODE
++    #define DEFFILEMODE \
++        (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH)
++    #endif
++#endif
+ 
+     {
+         ArchUnlinkFile("testTf_NewFilePerm.txt");
+diff --git a/pxr/base/tf/testenv/safeOutputFile.cpp b/pxr/base/tf/testenv/safeOutputFile.cpp
+index 19afdd3..f7a2ce5 100644
+--- a/pxr/base/tf/testenv/safeOutputFile.cpp
++++ b/pxr/base/tf/testenv/safeOutputFile.cpp
+@@ -235,6 +235,16 @@ TestFilePermissions()
+     #define ACCESSPERMS 0666
+     #define DEFFILEMODE 0666
+ #endif
++#ifdef ARCH_OS_QNX
++    // BSD macros, not in QNX's sys/stat.h; the usual BSD values.
++    #ifndef ACCESSPERMS
++    #define ACCESSPERMS (S_IRWXU | S_IRWXG | S_IRWXO)
++    #endif
++    #ifndef DEFFILEMODE
++    #define DEFFILEMODE \
++        (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH)
++    #endif
++#endif
+ 
+     {
+         ArchUnlinkFile("testTf_NewFilePerm.txt");

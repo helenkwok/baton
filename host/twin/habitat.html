@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habitat twin (concept)</title>
+  <style>
+    :root {
+      --card: #111826d6; --ink: #e8edf5; --muted: #8b97ab; --line: #ffffff17; --chip: #182133d9;
+      --ok: #4ade80; --stale: #fbbf24; --alarm: #fb7185; --nodata: #94a3b8; --accent: #60a5fa; --lead: #ffffff55;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); background: #000;
+      font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    #view { position: fixed; inset: 0; }
+    #view canvas { display: block; }
+    #leads { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #top { position: fixed; top: 0; left: 0; right: 0; padding: 16px 20px 0; pointer-events: none; }
+    #top > * { pointer-events: auto; }
+    h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+    #summary { color: var(--muted); margin: 2px 0 10px; max-width: 760px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px;
+      background: var(--chip); border: 1px solid var(--line); color: inherit; text-decoration: none; font-weight: 600; }
+    .card { position: fixed; left: 0; top: 0; width: 196px; padding: 10px 12px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px #0006; will-change: transform; transition: opacity .2s; }
+    .card.off { opacity: 0; }
+    .card .hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--muted); }
+    .card .big { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .card .big small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+    .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .card .cmd { font-size: 12px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nodata); flex: none; }
+    #note { position: fixed; left: 20px; bottom: 16px; max-width: 640px; color: var(--muted); font-size: 12.5px; }
+    body.clean #top, body.clean #note { display: none; }
+  </style>
+</head>
+<body>
+  <div id="view"></div>
+  <svg id="leads"></svg>
+  <div id="top">
+    <h1>Habitat twin <small style="font-size:15px;color:var(--muted);font-weight:500">concept</small></h1>
+    <div id="summary">A habitat-style module on the Moon, seen the way the gateway sees a plant room: every point with
+      its value, its status and who holds its command.</div>
+    <a class="chip" href="./">Plant twin</a>
+  </div>
+  <div id="cards"></div>
+  <div id="note">Our own low-poly design, not NASA's or the Italian Space Agency's habitation module. Sample values,
+    not connected to the gateway. CO₂ and O₂ limits: NASA-STD-3001 Vol. 2 [V2 6004] one-hour ppCO₂ ≤ 3 mmHg and
+    [V2 6003] inspired ppO₂ 145–155 mmHg (normoxia target), as given in NASA OCHMO technical briefs.</div>
+  <script type="module" src="/src/habitat.ts"></script>
+</body>
+</html>
