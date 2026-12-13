@@ -136,7 +136,7 @@ function makeSampleState(): State {
     'hp-1/entering-water-temp': pv(52.1, '°C', 'Hot water entering temperature'),
     'hp-1/outdoor-air-temp': pv(11.4, '°C', 'Outdoor air temperature'),
     'hp-1/compressor-speed': pv(84, '%', 'Compressor speed'),
-    'hp-1/heat-output': pv(33.6, 'kW', 'Heat output'),
+    'hp-1/heat-output': pv(33.4, 'kW', 'Heat output'),
     'hp-1/power': pv(11.5, 'kW', 'Heat pump electrical power'),
     'hp-1/cop': pv(2.9, 'COP', 'Coefficient of performance'),
     'hp-1/running': pv(true, '', 'Compressor running'),
@@ -299,6 +299,9 @@ function sampleAction(path: string, body?: Record<string, unknown>) {
       st.override = null;
       st.values['hp-1/supply-temp-setpoint'].value = autoVal;
       st.values['hp-1/leaving-water-temp'].value = autoVal - 0.2;
+      // heat = COP x power (4.3 x 7.0 = 30.1 kW); same flow as the override (~1.1 kg/s), so the return is ~6.5 K below the supply
+      st.values['hp-1/heat-output'].value = 30.1;
+      st.values['hp-1/entering-water-temp'].value = Math.round((autoVal - 0.2 - 6.5) * 10) / 10;
       st.values['hp-1/power'].value = 7.0;
       st.values['hp-1/cop'].value = 4.3;
     } else if (st.values[target]) st.values[target].value = 15.0;
@@ -323,6 +326,8 @@ function sampleAction(path: string, body?: Record<string, unknown>) {
     st.override = { start: now - 12 * 60e3, priority: 8, kwhExtra: 0.9, baseline: { power: 7.0, cop: 4.3, minutes: 60 }, now: { power: v > 48 ? 11.5 : 8.0, cop: v > 48 ? 2.9 : 3.8, minutes: 12 }, settled: true };
     st.values['hp-1/supply-temp-setpoint'].value = v;
     st.values['hp-1/leaving-water-temp'].value = v - 0.5;
+    st.values['hp-1/heat-output'].value = v > 48 ? 33.4 : 30.4;
+    st.values['hp-1/entering-water-temp'].value = Math.round((v - 0.5 - (v > 48 ? 7.3 : 6.6)) * 10) / 10;
     st.values['hp-1/power'].value = v > 48 ? 11.5 : 8.0;
     st.values['hp-1/cop'].value = v > 48 ? 2.9 : 3.8;
     st.events.unshift({ t: iso, kind: 'set', path: HPP, name: 'Supply water temperature setpoint', priority: 8, value: v, writer: by, reason });
