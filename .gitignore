@@ -11,3 +11,5 @@ node_modules/
 # site settings with real addresses (copy points/site.example.json)
 points/site.local.json
 __pycache__/
+/_site/
+/_serve/

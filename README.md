@@ -1,5 +1,11 @@
 # Baton
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Project page](https://img.shields.io/badge/Project_page-for_judges-1d2329.svg)](https://helenkwok.github.io/baton/)
+[![Live demo](https://img.shields.io/badge/Live_demo-operator_screen,_no_install-2e7d32.svg)](https://helenkwok.github.io/baton/demo/operator.html?sample#hhw)
+[![QNX 8.0](https://img.shields.io/badge/QNX-8.0_on_Raspberry_Pi_4-555.svg)](#evidence-of-qnx-use)
+[![Codelab](https://img.shields.io/badge/Codelab-qnx%2Fcodelabs_%23107-f59e0b.svg)](https://github.com/qnx/codelabs/pull/107)
+
 A building gateway on QNX 8.0 that shows who holds every command, and hands it back.
 
 ![The operator screen for the heating hot water: an operator holds the supply setpoint at priority 8, the control loop on QNX waits at priority 16, with the override's reason, review time and energy cost](docs/img/operator-hot-water.png)
@@ -38,7 +44,11 @@ were ported to QNX 8.0 here and contributed upstream; the gateway is what they m
 
 ## Screens
 
-These screens run offline with recorded sample data ([how](#host-tests-and-offline-browser-previews-no-hardware-required)).
+These screens run in the browser with recorded sample data, with nothing to install:
+[operator screen](https://helenkwok.github.io/baton/demo/operator.html?sample#hhw),
+[plant twin](https://helenkwok.github.io/baton/demo/?sample),
+[habitat concept](https://helenkwok.github.io/baton/demo/habitat.html). To run them locally, see
+[offline previews](#host-tests-and-offline-browser-previews-no-hardware-required).
 
 ![The override register: two operator overrides with who set them, why, and their review times; one is OVERDUE](docs/img/operator-overrides.png)
 

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baton: a building gateway on QNX 8.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%271%27 y=%277%27 width=%2714%27 height=%272%27 rx=%271%27 fill=%27%231d2329%27/%3E%3C/svg%3E">
+<meta name="description" content="A building gateway on QNX 8.0 that shows who holds every command, and hands it back.">
+<style>
+  :root { --ink: #1d2329; --muted: #5b6670; --line: #d5d9dd; --panel: #f4f5f6; --accent: #1f5f99; --warn: #f2c200; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+  header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 40px; }
+  h1 { font-size: 44px; margin: 0; letter-spacing: -0.5px; }
+  .tag { font-size: 20px; color: var(--muted); margin: 6px 0 20px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  a { color: var(--accent); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+  .buttons a { display: inline-block; padding: 9px 16px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none;
+    color: var(--ink); background: var(--panel); font-weight: 600; }
+  .buttons a.main { background: var(--ink); color: #fff; border-color: var(--ink); }
+  figure { margin: 16px 0 24px; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .3px; }
+  code { font: 14px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--panel); padding: 1px 4px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  .note { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 56px; padding-bottom: 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Baton</h1>
+  <p class="tag">A building gateway on QNX 8.0 that shows who holds every command, and hands it back.</p>
+  <div class="buttons">
+    <a class="main" href="demo/operator.html?sample#hhw">Try the operator screen</a>
+    <a href="demo/?sample">Plant twin (3D)</a>
+    <a href="https://github.com/helenkwok/baton">Source on GitHub</a>
+    <a href="https://github.com/qnx/codelabs/pull/107">Codelab</a>
+  </div>
+  <p class="note">The live views here run in your browser on recorded sample data: no install, no gateway. The gateway
+    itself runs on QNX 8.0 on a Raspberry Pi 4.</p>
+</header>
+
+<main>
+  <figure>
+    <img src="img/operator-hot-water.png" alt="The operator screen for the heating hot water: an operator holds the supply setpoint at priority 8, the control loop on QNX waits at priority 16, with the override's reason, review time and energy cost">
+    <figcaption>The ISA-101 operator screen (sample data): an operator's BACnet write holds the heat pump's supply setpoint at
+      priority 8 while the gateway's own reset loop waits at 16, with who wrote it, why, when it is due for review and
+      what it costs. One click hands it back.</figcaption>
+  </figure>
+
+  <h2>The problem: overrides nobody hands back</h2>
+  <p>Operators override equipment to fix a problem quickly, and the override stays. In a study of 259 commercial
+    buildings, pump speeds were often held by manual overrides for months or years, and only 48 of 195 heating systems
+    followed their automatic supply-temperature reset
+    (<a href="https://doi.org/10.1016/j.enbuild.2024.114543">Raftery et al., Energy and Buildings, 2024</a>). Lawrence
+    Berkeley National Laboratory lists the override nobody releases as a fault in its own right and puts the energy
+    wasted by controls problems at 5 to 30 percent of a commercial building's use
+    (<a href="https://doi.org/10.20357/B74C7N">Lin et al., ACEEE 2020</a>). It gets harder when several systems command
+    the same pump over different protocols: Modbus and MQTT have no command priority and no way to release a command.</p>
+
+  <h2>What Baton does</h2>
+  <p>Baton brings a plant room's field devices (Modbus RTU and TCP, BACnet/IP, M-Bus, KNX/IP, SNMPv3, LoRa and LoRaWAN)
+    into one QNX resource manager, <code>/dev/bms</code>, where every point has BACnet's 16-level command priority
+    array. Every northbound interface (BACnet/IP server, Modbus TCP server, OPC UA, oBIX, MQTT with Home Assistant
+    discovery) reads and commands the same points through it.</p>
+  <div class="grid">
+    <div class="card"><h3>See who holds it</h3>The winning command, its priority, who wrote it and since when, for every
+      point, from any protocol, or by asking the read-only question service: "who is commanding pump-1?"</div>
+    <div class="card"><h3>Hand it back</h3>Every protocol can release its own command: BACnet with a NULL write, Modbus
+      TCP with a NaN write, MQTT with <code>null</code>, oBIX with <code>auto</code>. The control loop on QNX takes over
+      without a bump.</div>
+    <div class="card"><h3>Never forget it</h3>An override gets a review time. If nobody renews it, it is marked OVERDUE
+      and raises an alarm; it is never dropped on its own.</div>
+  </div>
+
+  <figure>
+    <img src="img/operator-overrides.png" alt="The override register: two operator overrides with who set them, why, and their review times; one is OVERDUE">
+    <figcaption>The override register (sample data). <a href="demo/operator.html?sample#overrides">Open it live</a>.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/twin.png" alt="The plant twin: a 3D plant room drawn from the gateway's OpenUSD stage, with cards for the pump, chiller, water supply, tank and building power">
+    <figcaption>The plant twin: the plant room as the gateway's live OpenUSD stage (<code>usdd</code> on QNX), in three.js.
+      <a href="demo/?sample">Open it live</a>.</figcaption>
+  </figure>
+
+  <h2>Evidence of QNX use</h2>
+  <table>
+    <tr><th>QNX mechanism</th><th>Where</th><th>What to check</th></tr>
+    <tr><td>Resource manager (<code>resmgr_attach</code>, <code>iofunc</code>, <code>devctl</code>)</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/bmsd.c#L871">bmsd.c attach</a>,
+        <a href="https://github.com/helenkwok/baton/blob/main/gateway/bmsd.c#L596">devctl handler</a>,
+        <a href="https://github.com/helenkwok/baton/blob/main/gateway/bms.h#L114">DCMD_BMS_*</a></td>
+      <td>Each point is a path under <code>/dev/bms</code>; its priority array and writer are read with <code>devctl</code></td></tr>
+    <tr><td>Native message passing</td>
+      <td>Every client opens <code>/dev/bms/&lt;point&gt;</code>, e.g.
+        <a href="https://github.com/helenkwok/baton/blob/main/gateway/ctrld.c#L114">ctrld</a></td>
+      <td>Kill one protocol process; the others keep running</td></tr>
+    <tr><td>System Launch and Monitor (SLM)</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/slm-gateway.xml">slm-gateway.xml</a></td>
+      <td>24 components, each as an unprivileged user; <code>slay -s KILL obixd</code> restarts oBIX only</td></tr>
+    <tr><td>Security policy</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/secpol/gateway-policy.txt">gateway-policy.txt</a>,
+        <a href="https://github.com/helenkwok/baton/blob/main/docs/secpol.md">docs/secpol.md</a></td>
+      <td>A type per component, enforced from boot; a login shell gets "Operation not permitted" on <code>/dev/bms</code></td></tr>
+    <tr><td>Real-time control</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/ctrld.c#L401">ctrld: SCHED_FIFO</a>,
+        <a href="https://github.com/helenkwok/baton/blob/main/gateway/ctrld.c#L410">timer</a></td>
+      <td>The flow loop and an ASHRAE Guideline 36 hot-water plant write at priority 16 and give way to any operator</td></tr>
+    <tr><td>A second resource manager</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/askd.c#L437"><code>/dev/ask</code></a></td>
+      <td>The read-only question service, outside the writers group</td></tr>
+    <tr><td>slog2</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/gateway/bmsd.c#L844">bmsd</a>,
+        <a href="https://github.com/helenkwok/baton/blob/main/gateway/obixd.c#L120">obixd</a></td>
+      <td>Every command write is in the gateway's slog2 buffer</td></tr>
+    <tr><td>Toolchain and QNX Ports</td>
+      <td><a href="https://github.com/helenkwok/baton/blob/main/scripts/build-gateway.sh">build-gateway.sh</a>,
+        <a href="https://github.com/helenkwok/baton/tree/main/ports">ports/</a></td>
+      <td><code>qcc</code> for aarch64le with SDP 8.0; libmodbus, bacnet-stack, net-snmp, libmbus, open62541 and OpenUSD</td></tr>
+  </table>
+
+  <h2>Results, observed on the Pi</h2>
+  <table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>BACnet override at priority 8, then release (NULL)</td><td><code>/dev/bms</code> switches to priority 8 and back to 16; the flow loop resumes from the operator's value</td></tr>
+    <tr><td>A Modbus TCP client reads the winning priority</td><td>Register 2009 reads 8 during the override, 16 after</td></tr>
+    <tr><td>"Who is commanding pump-1?"</td><td>The question service names the BACnet client at priority 8 and the flow loop waiting at 16</td></tr>
+    <tr><td><code>slay -s KILL obixd</code></td><td>SLM logs the death and restarts oBIX only; the pump command is unaffected</td></tr>
+    <tr><td>A login shell reads <code>/dev/bms/pump-1/speed</code></td><td>"Operation not permitted" (security policy)</td></tr>
+    <tr><td>SSH and MQTT over TLS</td><td>Hybrid post-quantum key exchange negotiated (<code>mlkem768x25519-sha256</code>, <code>X25519MLKEM768</code>); each algorithm changed by configuration</td></tr>
+    <tr><td>Host tests</td><td>All pass: 105 gateway checks and a 310-question router parity check; oBIX 700,158 checks including 300,000 fuzzed requests; pointgen 48, field simulator 31, alarm engine 9</td></tr>
+  </table>
+
+  <h2>Open-source work for QNX 8.0</h2>
+  <p>8 changes merged upstream so these libraries build and pass on QNX 8.0:</p>
+  <ul>
+    <li>bacnet-stack <a href="https://github.com/bacnet-stack/bacnet-stack/pull/1606">#1606</a>: BACnet/IP builds for QNX 8.0</li>
+    <li>open62541 <a href="https://github.com/open62541/open62541/pull/8702">#8702</a>,
+      <a href="https://github.com/open62541/open62541/pull/8718">#8718</a>,
+      <a href="https://github.com/open62541/open62541/pull/8719">#8719</a>: OPC UA on QNX, PubSub multicast, unit tests</li>
+    <li>Apache StreamPipes <a href="https://github.com/apache/streampipes/pull/5248">#5248</a>: its OPC UA sink writes to open62541 1.5 servers</li>
+    <li>three.js <a href="https://github.com/mrdoob/three.js/pull/35534">#35534</a>: USD display colours on primitives</li>
+    <li>libmbus <a href="https://github.com/rscada/libmbus/pull/247">#247</a>: finds the socket functions on QNX</li>
+    <li>net-snmp <a href="https://github.com/net-snmp/net-snmp/pull/1176">#1176</a>: QNX 8.0 build fixes, applied to master by the maintainer</li>
+  </ul>
+  <p>Five ports offered to <a href="https://github.com/qnx-ports/build-files/pulls?q=is%3Apr+author%3Ahelenkwok">qnx-ports/build-files</a>
+    (#335, #336, #338, #339, #340), and a codelab,
+    <a href="https://github.com/qnx/codelabs/pull/107">Lock Down a Resource Manager with SLM and a Security Policy on QNX 8.0</a>.</p>
+
+  <h2>What is real, what is simulated</h2>
+  <div class="grid">
+    <div class="card"><h3>Real</h3>QNX 8.0 on a Raspberry Pi 4 and every gateway process. The links: Modbus RTU over
+      the Pi's serial line; Modbus TCP, BACnet/IP, KNX/IP and SNMPv3 over Ethernet; LoRa over two USB radios. Weather,
+      air quality and electricity price feeds, live. Home Assistant, OpenRemote and the history pipelines as real clients.</div>
+    <div class="card"><h3>Simulated</h3>The plant: pumps, AHU, chiller, tank, meters, heat pump and UPS are models on a
+      second board (Raspberry Pi 3B); the heat pump uses a real unit's data book. M-Bus runs over TCP to a simulated
+      level converter. LoRaWAN uplinks are simulated in The Things Stack and flagged. No real building yet.</div>
+  </div>
+  <p class="note">Limits: no secure boot and an unsigned boot image on the Pi 4; MQTT port 1883 still plain on the LAN;
+    BACnet MS/TP and SNMP traps not done; the question router can pick the wrong tool, but it can never write.</p>
+
+  <h2>Try it</h2>
+  <h3>In the browser, no install</h3>
+  <p><a href="demo/operator.html?sample#hhw">Operator screen</a> (override, keep and release work on the sample) ·
+    <a href="demo/?sample">plant twin</a> · <a href="demo/habitat.html">habitat concept</a>
+    (our own design, sample values, not connected).</p>
+  <h3>On the hardware</h3>
+  <pre><code>source ~/qnx800/qnxsdp-env.sh
+scripts/build-gateway.sh ../bacnet-stack aarch64le points/site.example.json
+# unpack build/gateway-aarch64le.tar into /data/home/qnxuser/gw on the Pi, then as root:
+/data/home/qnxuser/gw/bin/start-gateway.sh
+gw/bin/bmsctl command pump-1/speed-command   # who commands the pump, at what priority</code></pre>
+  <p>QNX SDP 8.0 (QNX Everywhere), Raspberry Pi 4 with the QNX 8.0 Quick Start Target Image, <code>qcc</code> (gcc 12.2.0).
+    Full steps: <a href="https://github.com/helenkwok/baton#build-and-run-the-gateway">README, Build and run the gateway</a>.</p>
+
+  <h2>Next</h2>
+  <p>TLS for every client and port 1883 closed; post-quantum (ML-DSA) SSH keys; BACnet MS/TP; a signed boot image on
+    hardware with secure boot; a trial in a real plant room. Further out: the same gateway in front of a habitat-style
+    plant, where knowing who holds each command matters more and no technician is next door.</p>
+  <figure>
+    <img src="img/habitat-concept.png" alt="Concept: a low-poly habitat-style module with cards for cabin air, CO2 removal held by a crew override at priority 8, oxygen supply at priority 16, water recovery and power">
+    <figcaption>Concept only: our own design, sample values, not connected to the gateway. The Raspberry Pi is not space hardware.</figcaption>
+  </figure>
+</main>
+
+<footer>
+  Baton, an entry in the QNX Global Hackathon 2026 (Open-Source Contribution &amp; Ports). Apache License 2.0.
+  Sample data: weather and air quality by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0);
+  electricity price and demand from AEMO (<a href="https://www.aemo.com.au/privacy-and-legal-notices/copyright-permissions">copyright permissions</a>);
+  3D street models by Kenney (CC0).
+</footer>
+</body>
+</html>
