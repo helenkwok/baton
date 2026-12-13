@@ -2,6 +2,12 @@
 
 A building gateway on QNX 8.0 that shows who holds every command, and hands it back.
 
+![The operator screen for the heating hot water: an operator holds the supply setpoint at priority 8, the control loop on QNX waits at priority 16, with the override's reason, review time and energy cost](docs/img/operator-hot-water.png)
+
+*The ISA-101 operator screen with sample data: an operator's BACnet write holds the heat pump's supply setpoint at
+priority 8 while the gateway's own reset loop waits at 16. The panel shows who wrote it, why, when it is due for review
+and what it costs, and hands it back.*
+
 ## The problem: overrides nobody hands back
 
 Building operators override equipment to fix a problem quickly, and the override stays. In a study of 259 commercial
@@ -29,6 +35,20 @@ commanding pump-1?" from the live priority array.
 
 Entry in the QNX Global Hackathon, category **Open-Source Contribution & Ports**. The open-source libraries it needs
 were ported to QNX 8.0 here and contributed upstream; the gateway is what they make possible together.
+
+## Screens
+
+These screens run offline with recorded sample data ([how](#host-tests-and-offline-browser-previews-no-hardware-required)).
+
+![The override register: two operator overrides with who set them, why, and their review times; one is OVERDUE](docs/img/operator-overrides.png)
+
+*The override register: every manual command, its reason and who set it. An override not renewed by its review time is
+marked OVERDUE and raises an alarm; it is never dropped on its own.*
+
+![The plant twin: a 3D plant room drawn from the gateway's OpenUSD stage, with live cards for the pump, chiller, water supply, tank and building power](docs/img/twin.png)
+
+*The plant twin: the plant room as the gateway's live OpenUSD stage (`usdd` on QNX), in three.js, each part coloured by
+the status of its points.*
 
 ## For judges
 
@@ -97,6 +117,10 @@ tool.
 **Further out (a direction; a view-only concept page exists):** [`host/twin/habitat.html`](host/twin/habitat.html) shows a low-poly, habitat-style module (our own design, sample values, not connected) with the same cards as the plant twin. Next: the same gateway in front of a habitat-style plant (closed-loop air and
 water), as a step towards the habitats NASA's Moon Base plans. The Raspberry Pi is not space hardware: no
 radiation tolerance, no fault-tolerant hardware, no space qualification.
+
+![Concept: a low-poly habitat-style module with cards for cabin air, CO2 removal held by a crew override at priority 8, oxygen supply at priority 16, water recovery and power](docs/img/habitat-concept.png)
+
+*Concept only: our own design, sample values, not connected to the gateway.*
 
 ## Open-source contributions
 
