@@ -650,7 +650,7 @@ function fillTop() {
   const live = $('live');
   const fresh = Date.now() - lastOk < EVERY * 3;
   live.innerHTML = sample
-    ? `<span class="dot" style="background:var(--nodata)"></span><span>Recorded sample</span>`
+    ? `<span class="dot" style="background:var(--nodata)"></span><span>Sample data</span>`
     : rp.on ? `<span class="dot" style="background:var(--accent)"></span><span>Replay</span>` +
       `<small class="num">${rp.loaded ? esc(when(nowMs())) : 'loading…'}</small>`
     : `<span class="dot ${fresh ? 'live' : ''}" style="background:${fresh ? 'var(--ok)' : 'var(--fault)'}"></span>` +
@@ -698,7 +698,7 @@ function fillDock() {
   const issues = notOk.length + alarms.length;
   $('tabs').innerHTML = TABS.map(([t, n]) => `<button role="tab" data-t="${t}" aria-selected="${t === tab}">${n}` +
     (t === 'alarms' && issues ? `<span class="badge">${issues}</span>` : '') + '</button>').join('') +
-    `<span class="note">${sample ? 'recorded sample' : rp.on ? 'history store, one sample a minute'
+    `<span class="note">${sample ? 'recorded 19 Nov 2026, gaps filled in' : rp.on ? 'history store, one sample a minute'
       : `values every ${EVERY / 1000} s`} · OpenUSD stage by usdd on QNX</span>`;
   let html = '';
   if (tab === 'now') {

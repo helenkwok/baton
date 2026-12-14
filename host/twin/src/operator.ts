@@ -123,6 +123,8 @@ const SYSTEMS: Sys[] = [
 let st: State | null = null;
 let busy = false;
 const sample = new URLSearchParams(location.search).has('sample');
+// ?sample=auto starts with the heat pump under its automatic reset (no override held in the last hour)
+const sampleAuto = new URLSearchParams(location.search).get('sample') === 'auto';
 const val = (k: string) => (st?.all?.[k] ?? st?.values[k]) as Pv | undefined;
 const manPaths = () => new Set((st?.overrides ?? []).map(o => o.path));
 
@@ -189,11 +191,22 @@ function makeSampleState(): State {
     { priority: 8, value: 60.0, origin: 'bacnet 192.168.1.20:47809', writer: 'a BACnet client at 192.168.1.20:47809 (through the gateway\'s BACnet server)', since: iso(ovStart), expires: iso(ovExp) },
     { priority: 16, value: 41.5, origin: 'ctrld', writer: 'the hw-reset-1 trim-and-respond reset on the gateway (ctrld)', since: iso(now - 3600e3) },
   ];
+  const bacWriter = slots[0].writer;
   const history: State['history'] = [];
   for (let m = 59; m >= 0; m--) {
-    const t = now - m * 60e3, over = m <= 22;
+    const t = now - m * 60e3, over = !sampleAuto && m <= 22;
     const pwr = over ? 11.4 + Math.sin(m) * 0.3 : 7.0 + Math.cos(m * 0.5) * 0.3;     // sim/heatpump.py curves at 11.4 C outside
     history.push([t, Number(pwr.toFixed(2)), over ? 2.9 : 4.3, over ? 59.2 : 41.6, over ? 60.0 : 41.5, over ? 8 : 16]);
+  }
+  if (sampleAuto) {
+    // the reset at priority 16 is in control: 41.5 °C, 7.0 kW at COP 4.3, heat 30.1 kW, return ~6.5 K below the supply
+    slots.shift();
+    Object.assign(all['hp-1/supply-temp-setpoint'], { value: 41.5 });
+    Object.assign(all['hp-1/leaving-water-temp'], { value: 41.3 });
+    Object.assign(all['hp-1/entering-water-temp'], { value: 34.8 });
+    Object.assign(all['hp-1/heat-output'], { value: 30.1 });
+    Object.assign(all['hp-1/power'], { value: 7.0 });
+    Object.assign(all['hp-1/cop'], { value: 4.3 });
   }
   return {
     now: iso(now),
@@ -201,8 +214,9 @@ function makeSampleState(): State {
     operatorPriority: 8,
     values: all,
     all,
-    command: { value: 60.0, command: { value: 60.0, priority: 8 }, slots },
-    override: {
+    command: sampleAuto ? { value: 41.5, command: { value: 41.5, priority: 16 }, slots }
+      : { value: 60.0, command: { value: 60.0, priority: 8 }, slots },
+    override: sampleAuto ? null : {
       start: ovStart,
       priority: 8,
       kwhExtra: 1.7,
@@ -211,7 +225,7 @@ function makeSampleState(): State {
       settled: true,
     },
     history,
-    overrides: [{
+    overrides: [...(sampleAuto ? [] : [{
       ...slots[0],
       path: 'hp-1/supply-temp-setpoint',
       name: 'Supply water temperature setpoint',
@@ -219,18 +233,18 @@ function makeSampleState(): State {
       reason: 'Cold complaint on north wing during morning warm-up',
       by: 'J. Tan (FM day shift)', set: iso(ovStart), notes: [],
       mine: true,
-    }, {
+    }]), {
       // a forgotten one: set two days ago, its review long past, so the gateway escalates it (OVERDUE + alarm)
-      priority: 8, value: 13.0, origin: 'bacnet 192.168.1.20:47809', writer: slots[0].writer,
+      priority: 8, value: 13.0, origin: 'bacnet 192.168.1.20:47809', writer: bacWriter,
       since: iso(now - 50 * 3600e3), expires: iso(now - 48 * 3600e3), overdue: true,
       path: 'ahu-1/supply-air-temp-setpoint', name: 'Supply air temperature setpoint', units: 'degrees-celsius',
       reason: 'Hot complaint, level 2 meeting room (WO-4471)', by: 'night shift', set: iso(now - 50 * 3600e3), notes: [],
       mine: true,
     }],
     events: [
-      { t: iso(ovStart), kind: 'set', path: 'hp-1/supply-temp-setpoint', name: 'Supply water temperature setpoint', priority: 8, value: 60.0, writer: slots[0].writer, reason: 'Cold complaint on north wing during morning warm-up' },
+      ...(sampleAuto ? [] : [{ t: iso(ovStart), kind: 'set', path: 'hp-1/supply-temp-setpoint', name: 'Supply water temperature setpoint', priority: 8, value: 60.0, writer: bacWriter, reason: 'Cold complaint on north wing during morning warm-up' }]),
       { t: iso(now - 41 * 60e3), kind: 'cleared', path: 'ups-1/on-battery', name: 'On battery', priority: 2, value: false, writer: 'ups-1', reason: 'Mains restored' },
-      { t: iso(now - 48 * 3600e3), kind: 'overdue', path: 'ahu-1/supply-air-temp-setpoint', name: 'Supply air temperature setpoint', priority: 8, value: 13.0, writer: slots[0].writer, reason: 'Hot complaint, level 2 meeting room (WO-4471)' },
+      { t: iso(now - 48 * 3600e3), kind: 'overdue', path: 'ahu-1/supply-air-temp-setpoint', name: 'Supply air temperature setpoint', priority: 8, value: 13.0, writer: bacWriter, reason: 'Hot complaint, level 2 meeting room (WO-4471)' },
     ],
     alarms: [
       { path: 'override:ahu-1/supply-air-temp-setpoint@8', name: 'Override overdue: Supply air temperature setpoint', equipment: 'Override register', priority: 3, active: true, acked: false, since: iso(now - 48 * 3600e3), cleared: null, value: 13.0, text: '13 at priority 8, held by night shift for 2 days (Hot complaint, level 2 meeting room (WO-4471)); justify it to keep it, or release it' },
@@ -245,7 +259,28 @@ function makeSampleState(): State {
   };
 }
 
+// sample mode: add the heat pump's current power, COP, supply, setpoint and winning priority to the chart history,
+// as the gateway's own once-a-minute history would (at most one point every 20 s, or at once when `force`)
+function sampleHistory(force = false) {
+  if (!st) return;
+  const now = Date.parse(st.now), last = st.history[st.history.length - 1];
+  if (!force && last && now - last[0] < 20e3) return;
+  const n = (k: string) => Number(st!.values[k]?.value);
+  st.history.push([now, n('hp-1/power'), n('hp-1/cop'), n('hp-1/leaving-water-temp'), n('hp-1/supply-temp-setpoint'),
+    st.command?.command?.priority ?? 16]);
+}
+
 function sampleAction(path: string, body?: Record<string, unknown>) {
+  if (!st) return;
+  // close the run before this action at the current values, so the step (and the end of an override band) shows here
+  const step = !path.endsWith('ack') && !path.endsWith('shelve') && !path.endsWith('renew');
+  if (step) sampleHistory(true);
+  try { sampleChange(path, body); } finally {
+    if (step && st) { st.now = new Date(Date.parse(st.now) + 1).toISOString(); sampleHistory(true); }
+  }
+}
+
+function sampleChange(path: string, body?: Record<string, unknown>) {
   if (!st) return;
   const now = Date.now(), iso = new Date(now).toISOString(), by = String(body?.by || 'operator at this workstation');
   st.now = iso;
@@ -364,7 +399,7 @@ function render() {
   if (!st) return;
   const v = (k: string) => st!.values[k]?.value as number | undefined;
   const live = !st.error && st.values['hp-1/power']?.quality === 'ok';
-  $('live').innerHTML = sample ? `Sample data <b>${new Date(st.now).toLocaleTimeString()}</b>`
+  $('live').innerHTML = sample ? `<span title="No gateway connected: values made up in the browser">Sample data</span> <b>${new Date(st.now).toLocaleTimeString()}</b>`
     : live ? `Live <b>${new Date(st.now).toLocaleTimeString()}</b>`
     : `<b>NO DATA</b>${st.error ? ' · ' + esc(st.error) : ''} · <a href="?sample">try ?sample</a>`;
   $('live').classList.toggle('stale', !live);
@@ -460,7 +495,7 @@ function hhw(v: (k: string) => number | undefined) {
   $('sp-from').textContent = win ? `°C, priority ${win} wins` : '°C, no command (the unit\'s own value)';
   const over = s.override;
   if (sample) {
-    const tag = 'Sample data (no gateway connected): ';
+    const tag = '';     // the status bar already says it is sample data
     $('v-overview').querySelector('.lede')!.innerHTML = `${tag}Every system the gateway reads. <span class="tag">OVR</span> marks a point held by an operator override.`;
     $('v-hhw').querySelector('.lede')!.textContent = `${tag}Air-to-water, 40 kW · Modbus TCP through the QNX gateway · plant enable with an outdoor-air lockout and supply water reset by trim and respond (ASHRAE Guideline 36)`;
     $('v-hhw').querySelector('footer')!.textContent = 'Sample data (60 °C priority-8 override vs 41.5 °C automatic reset). Overrides: BACnet writes at priority 8 to the gateway (device 2600); its own controls write at 16.';
@@ -588,6 +623,9 @@ function lists() {
 
 function chart() {
   const svg = $('ch'), now = Date.parse(st!.now), h = st!.history.filter(x => x[0] > now - 3600e3);
+  // the legend lists only what the chart draws: the dashed baseline while an override is held, the band when one was
+  $('lg-base').hidden = !st!.override?.baseline;
+  $('lg-ovr').hidden = !h.some(x => x[5] > 0 && x[5] < 16);
   if (h.length < 2) { svg.innerHTML = ''; return; }
   const t0 = now - 3600e3, t1 = now;
   const ps = h.map(x => x[1]).filter((y): y is number => typeof y === 'number');
@@ -631,7 +669,7 @@ route();
 async function refresh() {
   if (sample) {
     if (!st) st = makeSampleState();
-    else st.now = new Date().toISOString();
+    else { st.now = new Date().toISOString(); sampleHistory(); }
     render();
     return;
   }
@@ -710,7 +748,8 @@ $('ov').addEventListener('click', e => {
 });
 // the operator's name stays on this workstation until changed
 const nameField = $('op-name') as HTMLInputElement;
-nameField.value = localStorage.getItem('op-name') ?? '';
+// the sample's operator is the one named in its override register, unless this browser has saved a name
+nameField.value = localStorage.getItem('op-name') ?? (sample ? 'J. Tan (FM day shift)' : '');
 nameField.addEventListener('change', () => localStorage.setItem('op-name', nameField.value.trim()));
 const tick = () => {
   $('clock').textContent = new Date().toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

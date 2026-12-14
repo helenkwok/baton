@@ -241,8 +241,8 @@
       <h2>Heat pump electricity, last hour</h2>
       <svg id="ch" viewBox="0 0 1000 110" preserveAspectRatio="none" role="img" aria-label="Power trend"></svg>
       <div class="legend"><span><i style="background:var(--ink)"></i>electric kW</span>
-        <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 10px)"></i>automatic, before the override</span>
-        <span><i style="background:var(--man-bg);height:10px;border:1px solid var(--man)"></i>override held (OVR)</span></div>
+        <span id="lg-base"><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 10px)"></i>automatic, before the override</span>
+        <span id="lg-ovr"><i style="background:var(--man-bg);height:10px;border:1px solid var(--man)"></i>override held (OVR)</span></div>
     </section>
     <footer>Overrides: BACnet writes at priority 8 to the gateway (device 2600); its own controls write at 16. Writers, times
       and review times come from the gateway (bmsd, through askd).</footer>

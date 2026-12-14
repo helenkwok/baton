@@ -29,7 +29,8 @@ npm run build
 USDD=http://<gateway>:8098 BENTO=http://<bento host>:8093 npx vite preview --host 0.0.0.0 --port 8099
 ```
 
-Open `http://<host>:8099/`. `/?sample` shows the recording in `public/sample/` (values and stage of 19 Nov 2026),
+Open `http://<host>:8099/`. `/?sample` shows the recording in `public/sample/` (values and stage of 19 Nov 2026; AHU-1, the
+basement leak sensor and the air-quality feed had no data that day, so `values.json` fills them in by hand),
 no gateway needed (no replay).
 
 `http://<host>:8099/operator.html` is the ANSI/ISA-101 operator workstation backed by `host/ops/server.mjs` (Overview,
