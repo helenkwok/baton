@@ -160,7 +160,7 @@ tested against an independent implementation; libmbus's `mbus-tcp-request-data` 
 
 `knxcd` talks to KNX the way KNX IP devices and KNX IP routers do: it joins the routing multicast group
 (224.0.23.12, UDP 3671) on one interface and sends and receives cEMI L_Data frames in ROUTING_INDICATION messages,
-with its own individual address (1.1.250 in the demo). It is our own code (Apache-2.0); the maintained KNX stacks we
+with its own individual address (1.1.250 in the demo). It is my own code (Apache-2.0); the maintained KNX stacks I
 found are GPL C++ (knxd) or written in Python, Java or Go.
 
 - **Status and switching addresses:** as in a KNX installation, a point reads its value from a status group address

@@ -37,7 +37,7 @@ sources themselves are not reproduced here.
   https://doi.org/10.3390/en13040794 (CC BY). A peer for fitting curves to a data book: the curve coefficients are not
   published by manufacturers and have to be found by minimising the error against the data book, after recasting the
   data to the model's reference conditions (sections 2 and 4.1). Their fits came within about 7 % of the data book at
-  full load and 15 % at part load (section 4.1), the same order as our COP error (see Limits).
+  full load and 15 % at part load (section 4.1), the same order as my model's COP error (see Limits).
 - **[ZHOU]** J. Zhou, W. Wu, L. Bellamy, D. Bishop, "Thermal energy storage-coupled heat pump systems: review of
   configurations and modelling approaches", *Renewable and Sustainable Energy Reviews* 226 (2026) 116226.
   https://doi.org/10.1016/j.rser.2025.116226 (CC BY 4.0). Background for minimum on and off times (short cycling,
@@ -133,7 +133,7 @@ since, the current standard or upstream release is cited as well.
 - IEC 61850 data carry a value, a quality and the UTC time of the last change, and most telecontrol protocols such
   as IEC 60870-5 and DNP3 carry the same three attributes [ICT 62.3, p. 62-11]. Each `/dev/bms` point carries the
   same triple: value, quality (uninitialised, OK, stale, communication failure, out of range, invalid) and time
-  stamp. Our time stamp is taken when the gateway receives the value, not when it changed at the device (see
+  stamp. The gateway's time stamp is taken when the gateway receives the value, not when it changed at the device (see
   Limits).
 - A formal configuration description that tools read, instead of data typed into each device by hand, cuts
   configuration time and reduces human error [ICT 62.2, p. 62-6]. The point file plays that role here.

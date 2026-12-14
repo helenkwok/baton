@@ -20,9 +20,9 @@ section references point to the published documents.
 | KNX Standard (ISO/IEC 14543-3): KNXnet/IP routing (03.08.05), cEMI (03.06.03), datapoint types (03.07.02) | Reading and commanding KNX devices through group addresses | KNX client (`knxcd`), simulated office devices |
 | IEC 62443 | Industrial control system security: referenced for context, not assessed | |
 
-## What we do not claim
+## What I do not claim
 
-- No BACnet Testing Laboratories (BTL) listing or conformance certification. "B-GW" names the profile we follow.
+- No BACnet Testing Laboratories (BTL) listing or conformance certification. "B-GW" names the profile I follow.
 - No overall digital-twin maturity level; ISO/IEC 30186 is applied per aspect only.
 - No ISO/IEC 27001 or IEC 62443 certification; the control mapping shows how QNX features support the controls.
 - Simulated field devices in the demo (a second Raspberry Pi running open-source BACnet and Modbus devices over real

@@ -73,4 +73,4 @@ cd ~/libmbus_tests && LD_LIBRARY_PATH=~/lib sh qnxtests.sh
 
 The expected failure counts are those of the same tests built for Linux x86_64 from the same tag.
 
-Also tested on the Pi: the gateway's `mbusd` reads a simulated meter (our EN 13757 slave) over M-Bus TCP (REQ_UD2, variable data structure) with this library every 10 s.
+Also tested on the Pi: the gateway's `mbusd` reads a simulated meter (my EN 13757 slave) over M-Bus TCP (REQ_UD2, variable data structure) with this library every 10 s.

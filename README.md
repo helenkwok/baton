@@ -124,13 +124,13 @@ tool.
 - **90 days:** a signed boot image on hardware with secure boot; an OPC UA post-quantum policy once a stable profile
   exists; a trial on a real plant room.
 
-**Further out (a direction; a view-only concept page exists):** [`host/twin/habitat.html`](host/twin/habitat.html) shows a low-poly, habitat-style module (our own design, sample values, not connected) with the same cards as the plant twin. Next: the same gateway in front of a habitat-style plant (closed-loop air and
+**Further out (a direction; a view-only concept page exists):** [`host/twin/habitat.html`](host/twin/habitat.html) shows a low-poly, habitat-style module (my own design, sample values, not connected) with the same cards as the plant twin. Next: the same gateway in front of a habitat-style plant (closed-loop air and
 water), as a step towards the habitats NASA's Moon Base plans. The Raspberry Pi is not space hardware: no
 radiation tolerance, no fault-tolerant hardware, no space qualification.
 
 ![Concept: a low-poly habitat-style module with cards for cabin air, CO2 removal held by a crew override at priority 8, oxygen supply at priority 16, water recovery and power](docs/img/habitat-concept.png)
 
-*Concept only: our own design, sample values, not connected to the gateway.*
+*Concept only: my own design, sample values, not connected to the gateway.*
 
 ## Open-source contributions
 
@@ -212,7 +212,7 @@ Design: [docs/architecture.md](docs/architecture.md). Status of every protocol a
 | `docs/hardware.md` | Bench setup, QNX serial-port findings, wiring |
 | `docs/architecture.md` | Gateway design: point file, resource managers, protocols, why QNX |
 | `docs/roadmap.md` | Status of every protocol, platform and upstream contribution |
-| `docs/standards.md` | Standards followed, and what we do not claim |
+| `docs/standards.md` | Standards followed, and what I do not claim |
 | `docs/references.md` | Published sources behind the design, cited by page |
 | `docs/usd.md` | The plant as a live OpenUSD stage: the layer pointgen writes, `usdd` on QNX, the viewer |
 | `docs/bim.md` | IFC 4.3 model and IDS file generated from the point file, and how they are checked |

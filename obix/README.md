@@ -2,7 +2,7 @@
 
 oBIX (OASIS Open Building Information Exchange) is a REST protocol with XML documents for building-automation
 points, used by Niagara-era systems and tools around them. Version 1.1 is an OASIS Committee Specification
-(CS01, 2015); the technical committee closed in 2021. The open oBIX servers we found are older Java code or GPL C,
+(CS01, 2015); the technical committee closed in 2021. The open oBIX servers I found are older Java code or GPL C,
 so this is a small permissive one: plain C11, POSIX threads, libxml2 and OpenSSL's libcrypto (random numbers),
 Apache-2.0.
 
@@ -26,7 +26,7 @@ Under `/obix/`, following the CS01 standard library (`schemas/stdlib.obix`) and 
 Errors after a successful login are oBIX `err` objects in a 200 response, as the REST binding asks: the three
 contracts CS01 defines (`obix:BadUriErr`, `obix:PermissionErr`, `obix:UnsupportedErr`), or a plain `err` with a
 `display` text for anything else (out of range, malformed input, limits). The lobby's `encodings` list (`text/xml`)
-and `bindings` list (`http`) are our choice of values: CS01 defines the lists, not what goes in them. XML
+and `bindings` list (`http`) are my choice of values: CS01 defines the lists, not what goes in them. XML
 documents carry the namespace
 `http://docs.oasis-open.org/obix/ns/201506` (the CS01 schema's target namespace); incoming documents are matched
 by element and attribute names whatever their namespace, so 1.0-era clients that send none work too.

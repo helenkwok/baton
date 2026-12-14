@@ -150,7 +150,7 @@ commit `1a63082`). IFC 5 is still alpha: the format and schemas may change.
   imported buildingSMART core schemas.
 - Each point is a child node of its element with a `qnxgw::point` attribute: the same `/dev/bms` path,
   protocol, locator, MQTT topics, units and limits as the IFC 4.3 property sets.
-- What the alpha schemas have no place for yet is in our own namespace, with its schema in the file:
+- What the alpha schemas have no place for yet is in my own namespace, with its schema in the file:
   `qnxgw::ifc4` (IFC 4.3 GlobalId and predefined type) and `qnxgw::controls` (the control links of
   IfcRelFlowControlElements).
 - Where each node sits in its parent is a `usd::xformop` transform (the imported OpenUSD schema `usd@v1`, as

@@ -641,7 +641,7 @@ def _opt(dtype):
     return {'dataType': dtype, 'optional': True}
 
 
-# our own attributes, described in the file itself; IFC5 alpha has no predefined type or control link yet
+# my own attributes, described in the file itself; IFC5 alpha has no predefined type or control link yet
 IFCX_SCHEMAS = {
     'qnxgw::point': {'value': {'dataType': 'Object', 'objectRestrictions': {'values': {
         'path': {'dataType': 'String'}, 'protocol': {'dataType': 'String'}, 'locator': {'dataType': 'String'},

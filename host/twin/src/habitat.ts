@@ -1,5 +1,5 @@
 // Habitat twin (concept): a low-poly, habitat-style module on the lunar surface, with the same cards as the plant
-// twin (value, status, who holds the command). Our own design, not NASA's or ASI's module. View only: the values are
+// twin (value, status, who holds the command). My own design, not NASA's or ASI's module. View only: the values are
 // samples, not read from the gateway. ?tour turns the camera slowly (for the video), ?clean hides the text.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

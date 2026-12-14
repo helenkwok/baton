@@ -8,7 +8,7 @@
  * ctrld uses it to command the heat pump's run command; the heat pump's own envelope and protections still apply.
  * With a pump (ps_update below), the heat pump is enabled only once its pump is on and flow is proven.
  * If the outdoor temperature is unknown, the lockout cannot be judged and only the requests decide (heat stays
- * available); the guideline does not say, so this is our choice.
+ * available); the guideline does not say, so this is my choice.
  *
  * Header only, no QNX calls: host-tested by test_plantenable.c.
  * SPDX-License-Identifier: Apache-2.0
